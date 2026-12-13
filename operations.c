@@ -10,21 +10,23 @@ Operation_t Binary_operations[] = {
     {MUL,  MUL_RANK,  L"×"},
     {DIV,  DIV_RANK,  L"/"},
     {POW,  POW_RANK,  L"^"},
-    {ASL,  ASL_RANK,  L"<-"},
-    {ASR,  ASR_RANK,  L"->"},
+    {ASL,  ASL_RANK,  L"←"},
+    {ASR,  ASR_RANK,  L"→"},
     {BEL,  BEL_RANK,  L"<"},
     {ABO,  ABO_RANK,  L">"},
     {EBE,  EBE_RANK,  L"<="},
     {EAB,  EAB_RANK,  L">="},
     {EQ,   EQ_RANK,   L"="},
-    {AND,  AND_RANK,  L"ㄇ"},
-    {OR,   OR_RANK,   L"ㄩ"}
+    {AND,  AND_RANK,  L"∧"},
+    {OR,   OR_RANK,   L"∨"}
 };
 
 Operation_t Unary_operations[] = {
-    {POI,  POI_RANK,  L">"},
     {DEM,  DEM_RANK,  L"<"},
+    {POI,  POI_RANK,  L">"},
     {INIT, INIT_RANK, L"#"},
+    {IN,   IN_RANK,   L"»"},
+    {OUT,  OUT_RANK,  L"»"},
 };
 
 #define IF_DESIGNATION    L"|\\/"

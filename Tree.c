@@ -38,23 +38,41 @@ static int Log_counter = 1; // STUB
 #define NUM_FILL_COLOR   "#20a719"
 #define NUM_FONT_COLOR   "#340236"
 
+#define ACT_LINE_COLOR   "#513e01"
+#define ACT_FILL_COLOR   "#c5845b"
+#define ACT_FONT_COLOR   "#371f7e"
+
+#define PAR_LINE_COLOR   "#050518"
+#define PAR_FILL_COLOR   "#3a198e"
+#define PAR_FONT_COLOR   "#dbe79e"
+
+#define ARG_LINE_COLOR   "#161102"
+#define ARG_FILL_COLOR   "#6167dc"
+#define ARG_FONT_COLOR   "#daa000"
+
+#define CTRL_LINE_COLOR  "#1b0719"
+#define CTRL_FILL_COLOR  "#e7c04a"
+#define CTRL_FONT_COLOR  "#4d0c59"
+
 #define OP_LINE_COLOR    "#340236"
 #define OP_FILL_COLOR    "#b43673"
-#define OP_FONT_COLOR    "#033012" // FIXME font size
+#define OP_FONT_COLOR    "#033012" // TODO font size
 
 #define SYN_LINE_COLOR   "#340236"
 #define SYN_FILL_COLOR   "#dd95b8"
 #define SYN_FONT_COLOR   "#31122e"
 
-#define VAR_LINE_COLOR   "#634c00"
-#define VAR_FILL_COLOR   "#c9c448"
-#define VAR_FONT_COLOR   "#033012"
+#define VAR_LINE_COLOR   "#280525"
+#define VAR_FILL_COLOR   "#c3db58"
+#define VAR_FONT_COLOR   "#521970"
 
 #define DEF_LINE_COLOR   "#634c00"
 #define DEF_FILL_COLOR   "#af4c0e"
 #define DEF_FONT_COLOR   "#dbe79e"
 
 #undef OVERFLOW
+#undef IN
+#undef OUT
 
 #define NIL "#" // STUB
 
@@ -68,8 +86,8 @@ typedef enum {NONE = -1, NUM = 0, OP = 1, SYN = 2, NAME = 3, DEF = 4}           
 
 typedef enum {ADD = 1, SUB = 2, MUL = 3, DIV = 4, POW = 5, POI = 6, DEM = 7, ASL = 8, ASR = 9,
               BEL = 10, ABO = 11, EBE = 12, EAB = 13, EQ = 14, AND = 15, OR = 16,
-              IF = 17, WHILE = 18, RET = 19, INIT = 20, ACT = 21,
-              PAR = 22, CALL = 23, ARG = 24}                                                  Operation_number_t;
+              IF = 17, WHILE = 18, RET = 19, INIT = 20, IN = 21, OUT = 22, ACT = 23,
+              PAR = 24, CALL = 25, ARG = 26}                                                  Operation_number_t;
 typedef enum {TER = 0, LTB = 1, RTB = 2, LQB = 3, RQB = 4, END = 5, COM = 6}                  Syn_unit_number_t;
 
 struct Op_designation_t {Operation_number_t operation_number; const char* operation_designation;};
@@ -93,6 +111,8 @@ static Op_designation_t Op_designation[] = { // It is for dump //FIXME zadat ih 
     {AND,  "and"},
     {OR,   "or"},
     {INIT, "#"},
+    {IN,   "in"},
+    {OUT,  "out"},
 
     {IF,    "if"},
     {WHILE, "while"},
@@ -113,12 +133,6 @@ static Syn_designation_t Syn_designation[] = {
     {RQB, "]"},
     {END, "ˇ"}
 };
-
-#define INT     1
-#define FLOAT   2
-#define DOUBLE  3
-#define POINTER 4
-#define STRING  5
 
 union Tree_type_t {
     double number;
@@ -805,6 +819,30 @@ void TreeCreateNode(Tree_t* tree, Tree_node_t* node) {
             "\tBGCOLOR = \"%s\">\n"
             "\t<TR><TD COLSPAN = \"2\"><FONT COLOR = \"%s\">%.2lf</FONT></TD></TR>\n",
             NUM_LINE_COLOR, NUM_FILL_COLOR, NUM_FONT_COLOR, node->value.number);
+    else if (node->kind == OP && node->value.operation == ACT)
+        fprintf(Tree_graphviz_file,
+            "\tCOLOR = \"%s\"\n"
+            "\tBGCOLOR = \"%s\">\n"
+            "\t<TR><TD COLSPAN = \"2\"><FONT COLOR = \"%s\">%s</FONT></TD></TR>\n",
+            ACT_LINE_COLOR, ACT_FILL_COLOR, ACT_FONT_COLOR, GetOpDesignation(node->value.operation));
+    else if (node->kind == OP && node->value.operation == PAR)
+        fprintf(Tree_graphviz_file,
+            "\tCOLOR = \"%s\"\n"
+            "\tBGCOLOR = \"%s\">\n"
+            "\t<TR><TD COLSPAN = \"2\"><FONT COLOR = \"%s\">%s</FONT></TD></TR>\n",
+            PAR_LINE_COLOR, PAR_FILL_COLOR, PAR_FONT_COLOR, GetOpDesignation(node->value.operation));
+    else if (node->kind == OP && node->value.operation == ARG)
+        fprintf(Tree_graphviz_file,
+            "\tCOLOR = \"%s\"\n"
+            "\tBGCOLOR = \"%s\">\n"
+            "\t<TR><TD COLSPAN = \"2\"><FONT COLOR = \"%s\">%s</FONT></TD></TR>\n",
+            ARG_LINE_COLOR, ARG_FILL_COLOR, ARG_FONT_COLOR, GetOpDesignation(node->value.operation));
+    else if (node->kind == OP && ((node->value.operation == IF) || (node->value.operation == WHILE)))
+        fprintf(Tree_graphviz_file,
+            "\tCOLOR = \"%s\"\n"
+            "\tBGCOLOR = \"%s\">\n"
+            "\t<TR><TD COLSPAN = \"2\"><FONT COLOR = \"%s\">%s</FONT></TD></TR>\n",
+            CTRL_LINE_COLOR, CTRL_FILL_COLOR, CTRL_FONT_COLOR, GetOpDesignation(node->value.operation));
     else if (node->kind == OP)
         fprintf(Tree_graphviz_file,
             "\tCOLOR = \"%s\"\n"

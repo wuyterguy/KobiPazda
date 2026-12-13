@@ -9,6 +9,9 @@
 |\/ |x < y| []
  \/\/ㄐ|ㄥㄠ |x < y| []
 
+IN
+OUT
+
 ㄚ ˇ ㄣ ㄥ ㄙ ㄏ ㄈ ㄑ
 
 sdelat for kotoriy ispolnayt instrukciyu posle vipolneniya

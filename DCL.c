@@ -1,8 +1,8 @@
-enum {AND_RANK = 9, OR_RANK = 9,
-      EBE_RANK = 8, EAB_RANK = 8, EQ_RANK = 8,
-      BEL_RANK = 7, ABO_RANK = 7, ASL_RANK = 6, ASR_RANK = 6,
-      ADD_RANK = 5, SUB_RANK = 5, MUL_RANK = 4, DIV_RANK = 4,
-      POW_RANK = 3, POI_RANK = 2, DEM_RANK = 2, INIT_RANK = 1};
+enum {AND_RANK = 11, OR_RANK = 11,
+      EBE_RANK = 10, EAB_RANK = 10, EQ_RANK = 10,
+      BEL_RANK = 9, ABO_RANK = 9, ASL_RANK = 8, ASR_RANK = 8,
+      ADD_RANK = 7, SUB_RANK = 7, MUL_RANK = 6, DIV_RANK = 6,
+      POW_RANK = 5, DEM_RANK = 4, OUT_RANK = 4, POI_RANK = 3, IN_RANK = 2, INIT_RANK = 1};
 #define SERVICE_RANK -1
 #define INCORRECT_RANK -2
 /*<x >x #x

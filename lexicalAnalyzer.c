@@ -1,7 +1,9 @@
 /*
 |  :-: val
-<x :-: >x V #
->x :-: <x V ⟨
+<x :-: >x » # V   // TODO >x fictivno
+» :-: # V
+>x :-: val
+« :-: val
 #  :-: V F
 N  :-: val+
 V  :-: val+
@@ -15,7 +17,7 @@ R  :-: val
 ]  :-: beg
 ˇ  :-: beg
 
-val  :-: F V N # <x >x ⟨
+val  :-: F V N # « <x » >x ⟨
 val+ :-: O ⟩ | ˇ
 beg  :-: val C R ] ˇ
 */
@@ -60,7 +62,9 @@ static void GetOperation(Lex_ctx_t* lex_ctx);
 static void GetControl(Lex_ctx_t* lex_ctx);
 static void GetRet(Lex_ctx_t* lex_ctx);
 static void GetInit(Lex_ctx_t* lex_ctx);
+static void GetOut(Lex_ctx_t* lex_ctx);
 static void GetPoi(Lex_ctx_t* lex_ctx);
+static void GetIn(Lex_ctx_t* lex_ctx);
 static void GetDem(Lex_ctx_t* lex_ctx);
 static void GetLTB(Lex_ctx_t* lex_ctx);
 static void GetRTB(Lex_ctx_t* lex_ctx);
@@ -145,8 +149,14 @@ static void StateBeforeVal(Lex_ctx_t* lex_ctx) {
             case L'#':
                 GetInit(lex_ctx);
                 break;
+            case L'«':
+                GetOut(lex_ctx);
+                break;
             case L'<':
                 GetPoi(lex_ctx);
+                break;
+            case L'»':
+                GetIn(lex_ctx);
                 break;
             case L'>':
                 GetDem(lex_ctx);
@@ -249,26 +259,48 @@ static void GetVariable(Lex_ctx_t* lex_ctx, wchar_t* name) {
 static void GetOperation(Lex_ctx_t* lex_ctx) {
     ASSERT;
 
-    wchar_t buffer[MAX_OPERATION_SIZE + 1] = {};
-    size_t read_symbols = 0;
+    switch (CUR_SYM) {
+        case L'+': INC_TOKEN = _OP(ADD); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'-': INC_TOKEN = _OP(SUB); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'×': INC_TOKEN = _OP(MUL); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'/': INC_TOKEN = _OP(DIV); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'^': INC_TOKEN = _OP(POW); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'←': INC_TOKEN = _OP(ASL); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'→': INC_TOKEN = _OP(ASR); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'∧': INC_TOKEN = _OP(AND); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'∨': INC_TOKEN = _OP(OR); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'=': INC_TOKEN = _OP(EQ); INC_SYM; StateBeforeVal(lex_ctx); break;
+        case L'<':
+            INC_SYM;
 
-    swscanf_s(lex_ctx->in_code_ptr, L"%[-+×/^><=ㄇㄩ]%n", buffer, MAX_OPERATION_SIZE, &read_symbols);
+            if (CUR_SYM == L'=') {
+                INC_SYM;
 
-    lex_ctx->in_code_ptr += read_symbols;
-    buffer[MAX_OPERATION_SIZE] = L'\0';
-
-    for (int op_index = 0; op_index < (sizeof(Binary_operations) / sizeof(Operation_t)); op_index++) {
-        if (wcscmp(buffer, Binary_operations[op_index].operation_designation) == 0) {
-            INC_TOKEN =
-                _OP(Binary_operations[op_index].operation_number);
+                INC_TOKEN = _OP(EBE);
+            }
+            else
+                INC_TOKEN = _OP(BEL);
 
             StateBeforeVal(lex_ctx);
-            return;
-        }
-    }
+            break;
+        case L'>':
+            INC_SYM;
 
-    LexicalAnalyzerError;
-    lex_ctx->error = LEX_ANALYZE_ERROR;
+            if (CUR_SYM == L'=') {
+                INC_SYM;
+
+                INC_TOKEN = _OP(EAB);
+            }
+            else
+                INC_TOKEN = _OP(ABO);
+
+            StateBeforeVal(lex_ctx);
+            break;
+        default:
+            LexicalAnalyzerError;
+            lex_ctx->error = LEX_ANALYZE_ERROR;
+            break;
+    }
 }
 
 static void GetControl(Lex_ctx_t* lex_ctx) { // STUB
@@ -352,10 +384,30 @@ static void GetInit(Lex_ctx_t* lex_ctx) {
     GetName(lex_ctx);
 }
 
+static void GetOut(Lex_ctx_t* lex_ctx) {
+    ASSERT;
+
+    INC_TOKEN = _OP(OUT);
+
+    INC_SYM;
+
+    StateBeforeVal(lex_ctx);
+}
+
 static void GetPoi(Lex_ctx_t* lex_ctx) {
     ASSERT;
 
     INC_TOKEN = _OP(POI);
+
+    INC_SYM;
+
+    StateBeforeVal(lex_ctx);
+}
+
+static void GetIn(Lex_ctx_t* lex_ctx) {
+    ASSERT;
+
+    INC_TOKEN = _OP(IN);
 
     INC_SYM;
 

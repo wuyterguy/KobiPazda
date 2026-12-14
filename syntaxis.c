@@ -24,7 +24,7 @@ commentarii
 osobie registri:
 RX - vozvrashaemoe znacheniye
 
-AX - dla razinimovivaniya tekushego adresa  >>x svoditsa k:
+PX - dla razinimovivaniya tekushego adresa  >>x svoditsa k:
 PUSH [25] /*x*/
 SET PX
 PUSH [PX]
@@ -32,4 +32,6 @@ SET [PX]
 PUSH [PX]
 kajdiy > dobavlaet blok SET PX  PUSH [PX]
 
-PX - addres stackovogo frema
+
+AX - vremenniy addres stackovogo frema
+BX - tekushee polojeniye v oblasti stecovih freimov

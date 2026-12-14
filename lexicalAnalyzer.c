@@ -38,10 +38,9 @@ struct Lex_ctx_t {
 #define MAX_NAME_SIZE 100
 #define MAX_OPERATION_SIZE 20
 
-#undef ASSERT
 #undef INC_TOKEN
 
-#define ASSERT assert(lex_ctx != NULL); assert(lex_ctx->code != NULL); assert(lex_ctx->in_code_ptr != NULL); assert(lex_ctx->token_array != NULL); assert(lex_ctx->parse_tree != NULL);
+#define LEX_CTX_ASSERT assert(lex_ctx != NULL); assert(lex_ctx->code != NULL); assert(lex_ctx->in_code_ptr != NULL); assert(lex_ctx->token_array != NULL); assert(lex_ctx->parse_tree != NULL);
 #define CUR_SYM (*lex_ctx->in_code_ptr)
 #define INC_SYM (*lex_ctx->in_code_ptr++)
 #define INC_TOKEN lex_ctx->token_array[lex_ctx->token_index++]  // FIXME cath overflow
@@ -105,7 +104,7 @@ Lex_err_t LexicalAnalyzer(wchar_t* code, Tree_t* parse_tree, Tree_node_t* token_
 #define LINE        lex_ctx->line
 
 static void StateBeg(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     SkipSpaces(lex_ctx);
 
@@ -133,7 +132,7 @@ static void StateBeg(Lex_ctx_t* lex_ctx) {
 }
 
 static void StateBeforeVal(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     SkipSpaces(lex_ctx);
 
@@ -173,7 +172,7 @@ static void StateBeforeVal(Lex_ctx_t* lex_ctx) {
 }
 
 static void StateAfterVal(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     SkipSpaces(lex_ctx);
 
@@ -197,7 +196,7 @@ static void StateAfterVal(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetName(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     wchar_t* name = ReadName(lex_ctx);
     if (name == NULL) {
@@ -221,7 +220,7 @@ static void GetName(Lex_ctx_t* lex_ctx) {
 }
 
 static wchar_t* ReadName(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     wchar_t* name = (wchar_t*)calloc(MAX_NAME_SIZE, sizeof(wchar_t));
     if (name == NULL)
@@ -241,7 +240,7 @@ static wchar_t* ReadName(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetFunction(Lex_ctx_t* lex_ctx, wchar_t* name) {
-    ASSERT; assert(name != NULL);
+    LEX_CTX_ASSERT; assert(name != NULL);
 
     INC_TOKEN = _NAME(name);
 
@@ -249,7 +248,7 @@ static void GetFunction(Lex_ctx_t* lex_ctx, wchar_t* name) {
 }
 
 static void GetVariable(Lex_ctx_t* lex_ctx, wchar_t* name) {
-    ASSERT; assert(name != NULL);
+    LEX_CTX_ASSERT; assert(name != NULL);
 
     INC_TOKEN = _NAME(name);
 
@@ -257,7 +256,7 @@ static void GetVariable(Lex_ctx_t* lex_ctx, wchar_t* name) {
 }
 
 static void GetOperation(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     switch (CUR_SYM) {
         case L'+': INC_TOKEN = _OP(ADD); INC_SYM; StateBeforeVal(lex_ctx); break;
@@ -304,7 +303,7 @@ static void GetOperation(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetControl(Lex_ctx_t* lex_ctx) { // STUB
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     bool is_if = true;
     bool is_while = true;
@@ -352,7 +351,7 @@ static void GetControl(Lex_ctx_t* lex_ctx) { // STUB
 }
 
 static void GetRet(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     bool is_if = true;
     bool is_while = true;
@@ -373,7 +372,7 @@ static void GetRet(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetInit(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _OP(INIT);
 
@@ -385,7 +384,7 @@ static void GetInit(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetOut(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _OP(OUT);
 
@@ -395,7 +394,7 @@ static void GetOut(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetPoi(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _OP(POI);
 
@@ -405,7 +404,7 @@ static void GetPoi(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetIn(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _OP(IN);
 
@@ -415,7 +414,7 @@ static void GetIn(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetDem(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _OP(DEM);
 
@@ -425,7 +424,7 @@ static void GetDem(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetLTB(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _SYN(LTB);
 
@@ -435,7 +434,7 @@ static void GetLTB(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetRTB(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _SYN(RTB);
 
@@ -450,7 +449,7 @@ static void GetRTB(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetComma(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _SYN(COM);
 
@@ -460,7 +459,7 @@ static void GetComma(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetLQB(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _SYN(LQB);
 
@@ -470,7 +469,7 @@ static void GetLQB(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetRQB(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _SYN(RQB);
 
@@ -480,7 +479,7 @@ static void GetRQB(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetEnd(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     INC_TOKEN = _SYN(END);
 
@@ -490,7 +489,7 @@ static void GetEnd(Lex_ctx_t* lex_ctx) {
 }
 
 static void GetNumber(Lex_ctx_t* lex_ctx) {
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     double sign = 1;
 
@@ -533,7 +532,7 @@ static void GetNumber(Lex_ctx_t* lex_ctx) {
 }
 
 static size_t SkipSpaces(Lex_ctx_t* lex_ctx) { // FIXME skip comments
-    ASSERT;
+    LEX_CTX_ASSERT;
 
     size_t result = 0;
     for(; iswspace(CUR_SYM); INC_SYM) {

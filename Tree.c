@@ -70,25 +70,24 @@ static int Log_counter = 1; // STUB
 #define DEF_FILL_COLOR   "#af4c0e"
 #define DEF_FONT_COLOR   "#dbe79e"
 
-#undef OVERFLOW
 #undef IN
 #undef OUT
 
 #define NIL "#" // STUB
 
 typedef enum {TREE_NORMAL     = 0b00000000, TREE_ROOT_ERROR = 0b00000001,
-              TREE_SIZE_ERROR = 0b00000010, TREE_LINK_ERROR = 0b10000000}                     Tree_err_t;
-typedef enum {SUCCESS = 0, FATAL_ERROR = 1, OVERFLOW = -1, VACUUM = -2, INCORRECT_INPUT = -3} Tree_report_t;
-typedef enum {START_LOG_NORMAL = 0, START_LOG_OPEN_ERROR = 1}                                 Start_log_err_t;
-typedef enum {NODE_IN = 0, NODE_OUT = 1}                                                      Node_status_t;
-typedef enum {ROOT = 0, LEFT = 1, RIGHT = 2, LEAF = 3}                                        Walk_div_t;
-typedef enum {NONE = -1, NUM = 0, OP = 1, SYN = 2, NAME = 3, DEF = 4}                         Node_kind_t;
+              TREE_SIZE_ERROR = 0b00000010, TREE_LINK_ERROR = 0b10000000}        Tree_err_t;
+typedef enum {TREE_SUCCESS = 0, TREE_FATAL_ERROR = 1, TREE_INCORRECT_INPUT = -2} Tree_report_t;
+typedef enum {START_LOG_NORMAL = 0, START_LOG_OPEN_ERROR = 1}                    Start_log_err_t;
+typedef enum {NODE_IN = 0, NODE_OUT = 1}                                         Node_status_t;
+typedef enum {ROOT = 0, LEFT = 1, RIGHT = 2, LEAF = 3}                           Walk_div_t;
+typedef enum {NONE = -1, NUM = 0, OP = 1, SYN = 2, NAME = 3, DEF = 4}            Node_kind_t;
 
 typedef enum {ADD = 1, SUB = 2, MUL = 3, DIV = 4, POW = 5, POI = 6, DEM = 7, ASL = 8, ASR = 9,
               BEL = 10, ABO = 11, EBE = 12, EAB = 13, EQ = 14, AND = 15, OR = 16,
               IF = 17, WHILE = 18, RET = 19, INIT = 20, IN = 21, OUT = 22, ACT = 23,
-              PAR = 24, CALL = 25, ARG = 26}                                                  Operation_number_t;
-typedef enum {TER = 0, LTB = 1, RTB = 2, LQB = 3, RQB = 4, END = 5, COM = 6}                  Syn_unit_number_t;
+              PAR = 24, CALL = 25, ARG = 26}                                     Operation_number_t;
+typedef enum {TER = 0, LTB = 1, RTB = 2, LQB = 3, RQB = 4, END = 5, COM = 6}     Syn_unit_number_t;
 
 struct Op_designation_t {Operation_number_t operation_number; const char* operation_designation;};
 struct Syn_designation_t {Syn_unit_number_t syn_unit_number; const char* syn_unit_designation;};
@@ -99,8 +98,8 @@ static Op_designation_t Op_designation[] = { // It is for dump //FIXME zadat ih 
     {MUL,  "*"},
     {DIV,  "/"},
     {POW,  "^"},
-    {POI,  "&lt;"},
-    {DEM,  "&gt;"},
+    {POI,  "poi"},
+    {DEM,  "dem"},
     {ASL,  "&lt;-"},
     {ASR,  "-&gt;"},
     {BEL,  "&lt;"},
@@ -182,7 +181,7 @@ struct Tree_t {
     char dump_folder_name[MAX_FOLDER_NAME_SIZE] = {};
 
     Tree_err_t error;
-    Tree_report_t last_function_success;
+    Tree_report_t last_function_TREE_SUCCESS;
 };
 
 #define PrintErrorMessage(message, object)                                                         \
@@ -274,7 +273,7 @@ Tree_t* TreeInit(void) { // TODO message for dump folder name
     tree->graphic_dump_number = 1;
 
     tree->error = TREE_NORMAL;
-    tree->last_function_success = SUCCESS;
+    tree->last_function_TREE_SUCCESS = TREE_SUCCESS;
 
     return tree;
 }
@@ -284,7 +283,7 @@ Tree_report_t TreeDestroy(Tree_t* tree) {
     assert(tree != NULL);
 
     if (TREE_VERIFY(tree, LOUD) != TREE_NORMAL)
-        return tree->last_function_success = FATAL_ERROR;
+        return tree->last_function_TREE_SUCCESS = TREE_FATAL_ERROR;
 
     TreeDelBranch(tree, tree->root);
 
@@ -293,7 +292,7 @@ Tree_report_t TreeDestroy(Tree_t* tree) {
 
     free(tree);
 
-    return SUCCESS;
+    return TREE_SUCCESS;
 }
 
 
@@ -308,7 +307,7 @@ Tree_report_t TreeDelBranch(Tree_t* tree, Tree_node_t* node) {
         else {
             printf ("from %s(), line %d: Fatal error - parent node don't have %p among child nodes\n",
                __func__, __LINE__, node);
-            return tree->last_function_success = FATAL_ERROR;
+            return tree->last_function_TREE_SUCCESS = TREE_FATAL_ERROR;
         }
     }
     else
@@ -317,9 +316,9 @@ Tree_report_t TreeDelBranch(Tree_t* tree, Tree_node_t* node) {
     TreeRecursiveFree(tree, node);
 
     if (TREE_VERIFY(tree, LOUD) != TREE_NORMAL)
-        return tree->last_function_success = FATAL_ERROR;
+        return tree->last_function_TREE_SUCCESS = TREE_FATAL_ERROR;
 
-    return tree->last_function_success = SUCCESS;
+    return tree->last_function_TREE_SUCCESS = TREE_SUCCESS;
 }
 
 void TreeRecursiveFree(Tree_t* tree, Tree_node_t* current_node) {
@@ -350,20 +349,20 @@ Tree_report_t TreeAddRoot(Tree_t* tree, Node_kind_t node_kind, Tree_type_t value
     if (tree->root != NULL) {
         printf ("note from %s(), line %d: root already exists with value " TREE_TYPE_SPECIFIER ", Add was cancelled\n",
                __func__, __LINE__, tree->root->value);
-        return SUCCESS;
+        return TREE_SUCCESS;
     }
 
     if (TREE_VERIFY(tree, LOUD) != TREE_NORMAL)
-        return tree->last_function_success = FATAL_ERROR;
+        return tree->last_function_TREE_SUCCESS = TREE_FATAL_ERROR;
 
     tree->root = TreeAllocNode(tree, {node_kind, value, 0, NULL, 0, NULL, NULL, NULL});
     if (tree->root == NULL)
-        return FATAL_ERROR;
+        return TREE_FATAL_ERROR;
 
     if (TREE_VERIFY(tree, LOUD) != TREE_NORMAL)
-        return tree->last_function_success = FATAL_ERROR;
+        return tree->last_function_TREE_SUCCESS = TREE_FATAL_ERROR;
 
-    return tree->last_function_success = SUCCESS;
+    return tree->last_function_TREE_SUCCESS = TREE_SUCCESS;
 }
 
 
@@ -390,30 +389,30 @@ Tree_report_t TreeAddBranch(Tree_t* tree, Tree_node_t* parent_node,
     if (*branch != NULL) {
         printf ("note from %s(), line %d: branch already exists with value " TREE_TYPE_SPECIFIER ", Add was cancelled\n",
                __func__, __LINE__, (*branch)->value);
-        return SUCCESS; // TODO rewriting
+        return TREE_SUCCESS; // TODO rewriting
     }
 
     if (TREE_VERIFY(tree, LOUD) != TREE_NORMAL)
-        return tree->last_function_success = FATAL_ERROR;
+        return tree->last_function_TREE_SUCCESS = TREE_FATAL_ERROR;
 
     ONDEB(
         if (TreeCheckNode(tree, parent_node) == NODE_OUT) {
             printf ("note from %s(), line %d: node %p with value " TREE_TYPE_SPECIFIER " is out of tree, %s was cancelled\n",
                    __func__, __LINE__, parent_node, parent_node->value, __func__);
-            return INCORRECT_INPUT;
+            return TREE_INCORRECT_INPUT;
         }
     )
 
     Tree_node_t* new_node = TreeAllocNode(tree, {node_kind, value, 0, NULL, 0, parent_node, NULL, NULL});
     if (new_node == NULL)
-        return FATAL_ERROR;
+        return TREE_FATAL_ERROR;
 
     *branch = new_node;
 
     if (TREE_VERIFY(tree, LOUD) != TREE_NORMAL)
-        return tree->last_function_success = FATAL_ERROR;
+        return tree->last_function_TREE_SUCCESS = TREE_FATAL_ERROR;
 
-    return tree->last_function_success = SUCCESS;
+    return tree->last_function_TREE_SUCCESS = TREE_SUCCESS;
 }
 
 

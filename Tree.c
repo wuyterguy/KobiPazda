@@ -185,7 +185,7 @@ struct Tree_t {
 };
 
 #define PrintErrorMessage(message, object)                                                         \
-    fprintf(stderr, "%s: %s(): %s - %s, line %d\n", __FILE__, __func__, message, #object, __LINE__);
+    fwprintf(stderr, L"%hs: %hs(): %hs - %hs, line %d\n", __FILE__, __func__, message, #object, __LINE__);
 
 #define TREE_VERIFY(tree, volume) TREE_NORMAL//TreeVerify(tree, volume, __func__, __LINE__)
 

@@ -10,7 +10,7 @@ V  :-: val+
 F  :-: ⟨
 O  :-: val
 C  :-: ⟨
-R  :-: val
+R  :-: val ˇ
 ⟨  :-: val
 ⟩  :-: val+
 [  :-: beg
@@ -368,7 +368,12 @@ static void GetRet(Lex_ctx_t* lex_ctx) {
 
     INC_TOKEN = _OP(RET);
 
-    StateBeforeVal(lex_ctx);
+    SkipSpaces(lex_ctx);
+
+    if (CUR_SYM == L'ˇ')
+        GetEnd(lex_ctx);
+    else
+        StateBeforeVal(lex_ctx);
 }
 
 static void GetInit(Lex_ctx_t* lex_ctx) {

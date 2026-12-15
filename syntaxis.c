@@ -33,5 +33,8 @@ PUSH [PX]
 kajdiy > dobavlaet blok SET PX  PUSH [PX]
 
 
-AX - vremenniy addres stackovogo frema
-BX - tekushee polojeniye v oblasti stecovih freimov
+zanato
+BX
+EX
+RX
+VX

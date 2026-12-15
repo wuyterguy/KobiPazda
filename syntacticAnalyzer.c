@@ -11,7 +11,7 @@ ctrl:: =  ("if" | "while") head body
     head:: = '⟨'expr'⟩'
     body:: = '['block']'
 
-inst:: =  ["ret"] expr 'ˇ'
+inst:: =  ["ret"] [expr] 'ˇ'
 expr:: =   and {'∧' and}*
 and:: =   cmp {'∨' cmp}*
 cmp:: =   asg {('<' | '> | '<=' | '>=' | '=') asg}*
@@ -269,10 +269,15 @@ static Tree_node_t* GetInst(Syn_ctx_t* syn_ctx) {
 
     Tree_node_t* inst_node = NULL;
 
-    if (IS_RET) {
+    if (IS_END)
+        ;
+    else if (IS_RET) {
         Tree_node_t* ret_node = INC_TOKEN;
 
-        inst_node = Tie(ret_node, NULL, GetExpr(syn_ctx));
+        if (IS_END)
+            inst_node = Tie(ret_node, NULL, NULL);
+        else
+            inst_node = Tie(ret_node, NULL, GetExpr(syn_ctx));
     }
     else
         inst_node = GetExpr(syn_ctx);

@@ -71,20 +71,20 @@ wchar_t* GetCode(const char* filename) { // REVIEW binary
 
     char* content = (char*)calloc(file_stat.st_size + 1, sizeof(char));
     if (content == NULL) {
-        PrintErrorMessage(L"Failed to allocate memory", content);
+        PrintErrorMessage("Failed to allocate memory", content);
         return NULL;
     }
 
     int file_descriptor = open(filename, O_RDONLY | O_BINARY);
     if (file_descriptor < 0) {
-        PrintErrorMessage(L"Failed to open with mode O_RDONLY", filename);
+        PrintErrorMessage("Failed to open with mode O_RDONLY", filename);
         free(content);
         return NULL;
     }
 
     ssize_t content_size = read(file_descriptor, content, file_stat.st_size);
     if (content_size < 0) {
-        PrintErrorMessage(L"Failed to read", filename);
+        PrintErrorMessage("Failed to read", filename);
         free(content);
         close(file_descriptor);
         return NULL;

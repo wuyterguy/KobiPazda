@@ -38,4 +38,5 @@ BX // frame begin
 EX // frame end
 RX // return value
 VX // was value returned
-AX // get variable value
+AX // mem addres for get variable value
+MX // vremennaya pamat

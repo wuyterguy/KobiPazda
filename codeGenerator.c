@@ -36,8 +36,8 @@ struct Name_tab_t {
 typedef enum {GEN_NORMAL = 0, GEN_MEMORY_ERROR = 1, GEN_UNDEF_REFERENCE_ERROR = 2,
               GEN_ARGS_COUNT_ERROR = 3, GEN_REDEFINE_ERROR = 4,
               GEN_UNKNOWN_OP_ERROR = 5, GEN_INCORRECT_EXPR_ERROR = 6
-              GEN_DECLARE_ERROR = 7}       Gen_err_t;
-typedef enum {L_VALUE = 1, R_VALUE = 0}    Operand_type_t;
+              GEN_DECLARE_ERROR = 7, GEN_LVALUE_ERROR = 8}       Gen_err_t;
+typedef enum {L_VALUE = 1, R_VALUE = 0}                          Operand_type_t;
 
 struct Gen_ctx_t {
     FILE*     asm_file;
@@ -64,6 +64,10 @@ struct Gen_ctx_t {
 #define IS_NAME(node)  ((node != NULL) && (node->kind == NAME) && (node->value.name != NULL))
 
 #define IS_INIT(node)  (IS_OP(node) && (node->value.operation == INIT) && (node->left_branch == NULL) && IS_NAME(node->right_branch))
+#define IS_IN(node)    (IS_OP(node) && (node->value.operation == IN) && (node->left_branch == NULL) && (node->right_branch != NULL))
+#define IS_POI(node)   (IS_OP(node) && (node->value.operation == POI) && (node->left_branch == NULL) && (node->right_branch != NULL))
+#define IS_OUT(node)    (IS_OP(node) && (node->value.operation == OUT) && (node->left_branch == NULL) && (node->right_branch != NULL))
+#define IS_DEM(node)   (IS_OP(node) && (node->value.operation == DEM) && (node->left_branch == NULL) && (node->right_branch != NULL))
 
 #define IS_DEF(node)   ((node != NULL) && (node->kind == DEF) && (node->value.define != NULL))
 #define IS_IF(node)    (IS_OP(node) && (node->value.operation == IF) && (node->left_branch != NULL))
@@ -82,26 +86,26 @@ struct Operation_calc_t {
 };
 
 Operation_calc_t OperationsCalc[] = {
-    {ADD,  &AddCalcExpr},
-    {SUB,  &SubCalcExpr},
-    {MUL,  &MulCalcExpr},
-    {DIV,  &DivCalcExpr},
-    {POW,  &PowCalcExpr},
+    {ADD,  &AddCalcExpr},//B
+    {SUB,  &SubCalcExpr},//B
+    {MUL,  &MulCalcExpr},//B
+    {DIV,  &DivCalcExpr},//B
+    {POW,  &PowCalcExpr},//B
     {ASL,  &AslCalcExpr},
     {ASR,  &AsrCalcExpr},
-    {BEL,  &BelCalcExpr},
-    {ABO,  &AboCalcExpr},
-    {EBE,  &EbeCalcExpr},
-    {EAB,  &EabCalcExpr},
-    {EQ,   &EqCalcExpr},
-    {AND,  &AndCalcExpr},
-    {OR,   &OrCalcExpr},
-    {DEM,  &DemCalcExpr},
-    {POI,  &PoiCalcExpr},
+    {BEL,  &BelCalcExpr},//B
+    {ABO,  &AboCalcExpr},//B
+    {EBE,  &EbeCalcExpr},//B
+    {EAB,  &EabCalcExpr},//B
+    {EQ,   &EqCalcExpr},//B
+    {AND,  &AndCalcExpr},//B
+    {OR,   &OrCalcExpr},//B
+    {DEM,  &DemCalcExpr},  //OK
+    {POI,  &PoiCalcExpr},  //OK
     {INIT, &InitCalcExpr}, //OK
-    {IN,   &InCalcExpr},
-    {OUT,  &OutCalcExpr},
-    {CALL, &CallCalcExpr},
+    {IN,   &InCalcExpr},   //OK
+    {OUT,  &OutCalcExpr},  //OK
+    {CALL, &CallCalcExpr}, //OK
 };
 
 
@@ -429,12 +433,12 @@ Operand_type_t CalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
                 return OperationsCalc[op_index].OpCalcExpr(gen_ctx, node);
         }
 
-        CodeGeneratorError("unknow operation", node->value.operation);
+        CodeGeneratorError("unknow operation", __func__);
         gen_ctx->error = GEN_UNKNOWN_OP_ERROR;
         return ERROR_VALUE;
     }
     else {
-        CodeGeneratorError("incorrect expression", node->kind);
+        CodeGeneratorError("incorrect expression", __func__);
         gen_ctx->error = GEN_INCORRECT_EXPR_ERROR;
         return ERROR_VALUE;
     }
@@ -494,6 +498,82 @@ Operand_type_t InitCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     TAB; fprintf(gen_ctx->asm_file, "ADD\n");
 
     return L_VALUE;
+}
+
+Operand_type_t InCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+    ASSERT_GEN_CTX; assert(IS_IN(node));
+
+    if (CalcExpr(gen_ctx, node->right_branch) == L_VALUE) {
+        TAB; fprintf(gen_ctx->asm_file, "SET AX\n");
+        TAB; fprintf(gen_ctx->asm_file, "IN\n");
+        TAB; fprintf(gen_ctx->asm_file, "SET [AX]\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH AX\n");
+
+        return L_VALUE;
+    }
+    else {
+        CodeGeneratorError("in require lvalue as operand", __func__);
+        gen_ctx->error = GEN_LVALUE_ERROR;
+        return ERROR_VALUE;
+    }
+}
+
+Operand_type_t PoiCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+    ASSERT_GEN_CTX; assert(IS_POI(node));
+
+    if (CalcExpr(gen_ctx, node->right_branch) == L_VALUE) {
+        return R_VALUE;
+    }
+    else {
+        CodeGeneratorError("getting aggress operator require lvalue as operand", __func__);
+        gen_ctx->error = GEN_LVALUE_ERROR;
+        return ERROR_VALUE;
+    }
+}
+
+Operand_type_t OutCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+    ASSERT_GEN_CTX; assert(IS_OUT(node));
+
+    Operand_type_t operand_type = CalcExpr(gen_ctx, node->right_branch);
+    if (operand_type == L_VALUE) {
+        TAB; fprintf(gen_ctx->asm_file, "SET AX\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
+        TAB; fprintf(gen_ctx->asm_file, "OUT\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH AX\n");
+    }
+    else if (operand_type == R_VALUE) {
+        TAB; fprintf(gen_ctx->asm_file, "SET MX\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH MX\n");
+        TAB; fprintf(gen_ctx->asm_file, "OUT\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH MX\n");
+    }
+
+    return operand_type;
+}
+
+Operand_type_t DemCalcDem(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+    ASSERT_GEN_CTX; assert(IS_DEM(node));
+
+    Operand_type_t operand_type = CalcExpr(gen_ctx, node->right_branch);
+    if (operand_type == L_VALUE) {
+        TAB; fprintf(gen_ctx->asm_file, "SET AX\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
+
+        return L_VALUE;
+    }
+    else if (operand_type == R_VALUE) // FIXME mojno otdat perviye 100 yacheek pod svobodnoye polzovaniye i proverat v runtime chto pri razimenovivanii ispolzuetsa adress ottuda
+        return L_VALUE;
+    else
+        return ERROR_VALUE;
+}
+
+Operand_type_t CallCalcDem(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+    ASSERT_GEN_CTX; assert(IS_CALL(node));
+
+    CallGenCode(gen_ctx, node);
+    TAB; fprintf(gen_ctx->asm_file, "PUSH RX\n"); // FIXME sdelat proverku VX != 0 v runtime
+
+    return R_VALUE;
 }
 
 

@@ -4,8 +4,8 @@ struct Operation_t {
     const wchar_t* operation_designation;
 };
 
-Operation_t Binary_operations[] = {
-    {ADD,  ADD_RANK,  L"+"}, //NOTE nujno ukazatv %[] v get operation
+Operation_t Operations[] = {
+    {ADD,  ADD_RANK,  L"+"},
     {SUB,  SUB_RANK,  L"-"},
     {MUL,  MUL_RANK,  L"×"},
     {DIV,  DIV_RANK,  L"/"},
@@ -18,15 +18,14 @@ Operation_t Binary_operations[] = {
     {EAB,  EAB_RANK,  L">="},
     {EQ,   EQ_RANK,   L"="},
     {AND,  AND_RANK,  L"∧"},
-    {OR,   OR_RANK,   L"∨"}
-};
-
-Operation_t Unary_operations[] = {
+    {OR,   OR_RANK,   L"∨"},
     {DEM,  DEM_RANK,  L"<"},
     {POI,  POI_RANK,  L">"},
     {INIT, INIT_RANK, L"#"},
     {IN,   IN_RANK,   L"»"},
-    {OUT,  OUT_RANK,  L"»"},
+    {OUT,  OUT_RANK,  L"«"},
+
+    {CALL, CALL_RANK, L"call", &CallCalcExpr},
 };
 
 #define IF_DESIGNATION    L"|\\/"
@@ -40,6 +39,5 @@ Operation_t Service_operations[] = {
 
     {ACT,  SERVICE_RANK,  L"action"},
     {PAR,  SERVICE_RANK,  L"#"},
-    {CALL, SERVICE_RANK,  L"call"},
     {ARG,  SERVICE_RANK,  L"argument"}
 };

@@ -31,7 +31,6 @@ name:: =  NAME
 num:: =   NUM
 */
 
-// FIXME pri vhode v block sozdaetsa novaya oblast vidimosti, pri poyavlenii ] oblast vidimosti prekrashaet sushestvovat
 
 typedef enum {SYN_NORMAL = 0, SYN_ANALYZE_ERROR = 1, SYN_MEMORY_ERROR = 2} Syn_err_t;
 

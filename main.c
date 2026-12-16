@@ -1,14 +1,15 @@
 #include <sys/stat.h> //FIXME  dobavit symvoli na taiwanskuyu klavu
-#include <fcntl.h>
+#include <fcntl.h> //FIXME commentarii v assembler
 #include <wctype.h>
 #include <windows.h>
 #include <wchar.h>
 #include "Tree.c"
 
-enum {MAIN_NORMAL = 0, MAIN_READ_ERROR = 1, MAIN_MEMORY_ERROR = 2,
-      MAIN_LEXICAL_ERROR = 3, MAIN_SYNTACTIC_ERROR = 4};
+enum {MAIN_NORMAL = 0, MAIN_READ_ERROR = 1, MAIN_MEMORY_ERROR = 2, MAIN_OPEN_ERROR = 3,
+      MAIN_LEXICAL_ERROR = 4, MAIN_SYNTACTIC_ERROR = 5, MAIN_GENERATE_ERROR = 6};
 
 #define CODE_FILE_NAME "code.txt"
+#define ASM_FILE_NAME "assembler_code.txt"
 #define MAX_TOKEN_COUNT 1000
 
 //#define PrintErrorMessage(message, object)                                                         \
@@ -23,10 +24,12 @@ void FreeTokens(Tree_node_t* token_array[]);
 int GetRank(Operation_number_t operation_number);
 
 #include "DCL.c"
+#include "operationsCalc.c"
 #include "operations.c"
 
 #include "lexicalAnalyzer.c"
 #include "syntacticAnalyzer.c"
+#include "codeGenerator.c"
 
 
 int main() {
@@ -40,20 +43,30 @@ int main() {
     if (parse_tree == NULL)
         return MAIN_MEMORY_ERROR;
 
+    FILE* asm_file = fopen(ASM_FILE_NAME, "w");
+    if (asm_file == NULL) {
+        fwprintf(stderr, L"failed to open with \"w\" permission - %s", ASM_FILE_NAME);
+        return MAIN_OPEN_ERROR;
+    }
+
     Tree_node_t* token_array[MAX_TOKEN_COUNT] = {};
 
     Lex_err_t lex_res = LexicalAnalyzer(code, parse_tree, token_array);
     if (lex_res != LEX_NORMAL) {
-        FreeTokens(token_array);
-        free(code);
+        FreeTokens(token_array); free(code);
         return MAIN_LEXICAL_ERROR;
     }
 
     Syn_err_t syn_res = SyntacticAnalyzer(code, parse_tree, token_array);
     if (syn_res != SYN_NORMAL) {
-        TreeDestroy(parse_tree); // FIXME visachie uzli || osvobojdat skipnutie tokeni mb eto budut odni i te je; ili mojno pomechat tipom NONE kakie osvobodilis ||
-        free(code);
+        TreeDestroy(parse_tree); free(code); // FIXME visachie uzli || osvobojdat skipnutie tokeni mb eto budut odni i te je; ili mojno pomechat tipom NONE kakie osvobodilis ||
         return MAIN_SYNTACTIC_ERROR;
+    }
+
+    Syn_err_t gen_res = CodeGenerator(asm_file, code, parse_tree);
+    if (gen_res != GEN_NORMAL) {
+        TreeDestroy(parse_tree); free(code);
+        return MAIN_GENERATE_ERROR;
     }
 
     TreeGraphicDump(parse_tree, "parse tree");
@@ -113,6 +126,7 @@ void PrintLocation(wchar_t* code, wchar_t* in_code_ptr, int line) {
 
     size_t offset = in_code_ptr - enter_finder;
 
+    enter_finder++;
     for (; (*enter_finder != L'\n') && (*enter_finder != L'\0'); enter_finder++)
         fwprintf(stderr, L"%lc", *enter_finder);
     fwprintf(stderr, L"\n");
@@ -159,8 +173,7 @@ void FreeTokens(Tree_node_t* token_array[]) {
     }
 
 int GetRank(Operation_number_t operation_number) {
-    GET_RANK_IN(Binary_operations, operation_number);
-    GET_RANK_IN(Unary_operations, operation_number);
+    GET_RANK_IN(Operations, operation_number);
     GET_RANK_IN(Service_operations, operation_number);
 
     wprintf (L"unknown operation %d\n", operation_number);

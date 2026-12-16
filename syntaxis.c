@@ -34,7 +34,8 @@ kajdiy > dobavlaet blok SET PX  PUSH [PX]
 
 
 zanato
-BX
-EX
-RX
-VX
+BX // frame begin
+EX // frame end
+RX // return value
+VX // was value returned
+AX // get variable value

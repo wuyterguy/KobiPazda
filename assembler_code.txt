@@ -38,6 +38,7 @@ SET [MX]	# asl assignment
 PUSH MX
 
 SET AX	# take lvalue value
+
 PUSH [AX]
 SET DX	# clearing stack
 
@@ -68,8 +69,6 @@ JUMP :skip_1
 		PUSH [AX]
 
 		SUB	# bin operation
-
-
 
 		# free parameters of ms
 		PUSH EX
@@ -112,7 +111,6 @@ JUMP :skip_1
 
 	ABO	# bin operation
 
-
 	PUSH 0
 	JNE :if_1
 	JUMP :end_if_1
@@ -136,11 +134,13 @@ JUMP :skip_1
 		SET [EX]
 
 		PUSH [EX]	# save result link at stack
+
 		# argument 1
 		PUSH BX	# set current static link
 		SET [EX]
 
 		PUSH [EX]	# save result link at stack
+
 		SET [EX+0]	# passing arguments from stack in required order
 		PUSH BX	# leave calling func frame
 		PUSH 2
@@ -164,7 +164,6 @@ JUMP :skip_1
 		SET EX
 
 		PUSH RX
-
 		SET [EX+1]	# passing arguments from stack in required order
 		SET [EX+0]	# passing arguments from stack in required order
 		PUSH BX	# leave calling func frame
@@ -191,8 +190,6 @@ JUMP :skip_1
 		PUSH RX
 		MUL	# bin operation
 
-
-
 		# free parameters of fact
 		PUSH EX
 		PUSH 0
@@ -213,8 +210,6 @@ JUMP :skip_1
 	:end_if_1
 
 	PUSH 1.000000	# number
-
-
 
 	# free parameters of fact
 	PUSH EX
@@ -262,14 +257,15 @@ JUMP :skip_3
 	SET [EX]
 
 	PUSH [EX]	# save result link at stack
+
 	# argument 1
 	PUSH BX	# variable, get current static link
 	PUSH 2	# offset
 	ADD
 
 	SET AX	# take lvalue value
-	PUSH [AX]
 
+	PUSH [AX]
 	SET [EX+1]	# passing arguments from stack in required order
 	SET [EX+0]	# passing arguments from stack in required order
 	PUSH BX	# leave calling func frame
@@ -298,9 +294,9 @@ JUMP :skip_3
 	PUSH MX
 
 	SET AX	# take lvalue value
+
 	PUSH [AX]
 	SET DX	# clearing stack
-
 
 # normal termination, free parameters of by_ptr
 PUSH EX
@@ -317,6 +313,7 @@ PUSH BX	# set current static link
 SET [EX]
 
 PUSH [EX]	# save result link at stack
+
 # argument 1
 PUSH EX	# init, frame expansion by local variable
 PUSH 1
@@ -336,10 +333,8 @@ PUSH MX
 
 # POI
 
-
 # argument 2
 PUSH 4.000000	# number
-
 
 SET [EX+2]	# passing arguments from stack in required order
 SET [EX+1]	# passing arguments from stack in required order
@@ -378,8 +373,8 @@ OUT
 PUSH AX
 
 SET AX	# take lvalue value
+
 PUSH [AX]
 SET DX	# clearing stack
-
 
 HLT

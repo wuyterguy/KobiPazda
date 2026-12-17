@@ -241,11 +241,12 @@ void ActGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
             RetGenCode(gen_ctx, node->left_branch);
         else if (node->left_branch != NULL)
             ExpressionGenCode(gen_ctx, node->left_branch);
+        else {
+            TAB; fprintf(gen_ctx->asm_file, "# empty instruction\n");
+        }
 
         ActGenCode(gen_ctx, node->right_branch);
     }
-    else
-        fprintf(gen_ctx->asm_file, "\n");
 }
 
 
@@ -291,7 +292,7 @@ void PushStaticLink(Gen_ctx_t* gen_ctx, int calling_func_level, int called_func_
         TAB; fprintf(gen_ctx->asm_file, "SET [EX]\n\n");
     }
 
-    TAB; fprintf(gen_ctx->asm_file, "PUSH [EX]\t# save result link at stack\n");
+    TAB; fprintf(gen_ctx->asm_file, "PUSH [EX]\t# save result link at stack\n\n");
 }
 
 int PushArgs(Gen_ctx_t* gen_ctx, Tree_node_t* start_arg_node) {
@@ -496,7 +497,6 @@ void RetGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
 
     if (node->right_branch != NULL) {
         ExpressionGenCode(gen_ctx, node->right_branch);
-        TAB; fprintf(gen_ctx->asm_file, "\n");
 
         TAB; fprintf(gen_ctx->asm_file, "# free parameters of %ls\n", CUR_NAME_TAB->function_name);
         RollBackFrame(gen_ctx, CUR_NAME_TAB->frame_size - CUR_NAME_TAB->mem_frame_size);
@@ -513,7 +513,7 @@ void RetGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         TAB; fprintf(gen_ctx->asm_file, "SET VX\n");
     }
 
-    TAB; fprintf(gen_ctx->asm_file, "RET\n");
+    TAB; fprintf(gen_ctx->asm_file, "RET\n\n");
 }
 
 
@@ -521,15 +521,13 @@ void ExpressionGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     ASSERT_GEN_CTX; assert(node != NULL);
 
     if (CalcExpr(gen_ctx, node) == L_VALUE) {
-        TAB; fprintf(gen_ctx->asm_file, "SET AX\t# take lvalue value\n");
+        TAB; fprintf(gen_ctx->asm_file, "SET AX\t# take lvalue value\n\n");
         TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
     }
 
     if (IS_ACT(node->parent)) {
-        TAB; fprintf(gen_ctx->asm_file, "SET DX\t# clearing stack\n");
+        TAB; fprintf(gen_ctx->asm_file, "SET DX\t# clearing stack\n\n");
     }
-
-    fprintf(gen_ctx->asm_file, "\n");
 }
 
 Operand_type_t CalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {

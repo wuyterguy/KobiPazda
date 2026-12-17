@@ -42,17 +42,23 @@ AX // mem addres for get variable value
 MX // vremennaya pamat
 
 
-# fun⟨a|b⟩ [
-    #x ← a + bˇ
-    #zˇ
+#one ← 1 → #step ˇ
 
-    ㄗㄠㄒ z +xˇ
+#fact⟨a⟩ [
+    #ms⟨⟩ [
+        ㄗㄠㄒ a-step ˇ
+    ]
+
+    |\/ ⟨a > one⟩ [
+        ㄗㄠㄒ a×fact⟨ms⟨⟩⟩ˇ
+    ]
+
+    ㄗㄠㄒ 1ˇ
 ]
 
-\/\/ㄐ|ㄥㄠ ⟨5 < 4⟩[
-    #x ← 4 < «34ˇ
-    ˇˇ
-    ˇ
-    #y ← <><>2>>⟨#f ← 23⟩ˇ
-    #z ← fun⟨y|2+5⟩ˇ
+#by_ptr⟨ptr|n⟩ [
+    >ptr← fact⟨n⟩ˇ
 ]
+
+by_ptr⟨<⟨#result ← 0⟩|4⟩ˇ
+«result ˇ

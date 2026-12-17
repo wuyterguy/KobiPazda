@@ -1,95 +1,117 @@
-PUSH 100
+PUSH 100	# set frame at correct segment
 SET BX
 PUSH BX
 PUSH 1
 ADD
 SET EX
 
-PUSH EX
+PUSH EX	# init, frame expansion by local variable
 PUSH 1
 ADD
 SET EX
-PUSH BX
+
+PUSH BX	# new local variable address
 PUSH 1
 ADD
-SET MX
-PUSH EX
+
+SET MX	# asl mem left operand address
+
+PUSH EX	# init, frame expansion by local variable
 PUSH 1
 ADD
 SET EX
-PUSH BX
+
+PUSH BX	# new local variable address
 PUSH 2
 ADD
-SET MX
-PUSH 1.000000
-SET [MX]
+
+SET MX	# asr mem right operand address
+
+PUSH 1.000000	# number
+
+SET [MX]	# asr assignment
 PUSH MX
-SET AX
+
+SET AX	# take lvalue value
 PUSH [AX]
-SET [MX]
+SET [MX]	# asl assignment
 PUSH MX
-SET AX
+
+SET AX	# take lvalue value
 PUSH [AX]
-SET DX
+SET DX	# clearing stack
 
 JUMP :skip_1
-:func_1
+:func_1	# fact
 
 	JUMP :skip_2
-	:func_2
+	:func_2	# ms
 
-		PUSH BX
-		SET AX
+		PUSH BX	# variable, get current static link
+		SET AX	# static link decent
 		PUSH [AX]
-		PUSH 1
+		PUSH 1	# offset
 		ADD
-		SET AX
-		PUSH [AX]
-		PUSH BX
-		SET AX
-		PUSH [AX]
-		SET AX
-		PUSH [AX]
-		PUSH 2
-		ADD
-		SET AX
-		PUSH [AX]
-		SUB
 
-		
+		SET AX	# SUB left operand take lvalue value
+		PUSH [AX]
+
+		PUSH BX	# variable, get current static link
+		SET AX	# static link decent
+		PUSH [AX]
+		SET AX	# static link decent
+		PUSH [AX]
+		PUSH 2	# offset
+		ADD
+
+		SET AX	# SUB right operand take lvalue value
+		PUSH [AX]
+
+		SUB	# bin operation
+
+
+
+		# free parameters of ms
 		PUSH EX
 		PUSH 0
 		SUB
 		SET EX
 
-		SET RX
+		SET RX	# set returned value
 		PUSH 1
 		SET VX
 		RET
 
+	# normal termination, free parameters of ms
 	PUSH EX
 	PUSH 0
 	SUB
 	SET EX
 
-	PUSH 0
+	PUSH 0	# normal termination
 	SET VX
 	RET
 	:skip_2
 
-	PUSH BX
-	PUSH 1
+	# if condition
+	PUSH BX	# variable, get current static link
+	PUSH 1	# offset
 	ADD
-	SET AX
+
+	SET AX	# ABO left operand take lvalue value
 	PUSH [AX]
-	PUSH BX
-	SET AX
+
+	PUSH BX	# variable, get current static link
+	SET AX	# static link decent
 	PUSH [AX]
-	PUSH 1
+	PUSH 1	# offset
 	ADD
-	SET AX
+
+	SET AX	# ABO right operand take lvalue value
 	PUSH [AX]
-	ABO
+
+	ABO	# bin operation
+
 
 	PUSH 0
 	JNE :if_1
@@ -97,85 +119,92 @@ JUMP :skip_1
 
 	:if_1
 
-		PUSH BX
-		PUSH 1
+		PUSH BX	# variable, get current static link
+		PUSH 1	# offset
 		ADD
-		SET AX
+
+		SET AX	# MUL left operand take lvalue value
 		PUSH [AX]
-		PUSH BX
+
+		PUSH BX	# set current static link
 		SET [EX]
 
-		PUSH [EX]
+		PUSH [EX]	# static link descent
+
 		SET PX
 		PUSH [PX]
 		SET [EX]
 
-		PUSH [EX]
-		PUSH BX
+		PUSH [EX]	# save result link at stack
+		# argument 1
+		PUSH BX	# set current static link
 		SET [EX]
 
-		PUSH [EX]
-		SET [EX+0]
-		PUSH BX
+		PUSH [EX]	# save result link at stack
+		SET [EX+0]	# passing arguments from stack in required order
+		PUSH BX	# leave calling func frame
 		PUSH 2
 		ADD
 		SET BX
 
-		PUSH EX
+		PUSH EX	# setting the end of called func frame
 		PUSH 1
 		ADD
 		SET EX
 
 		CALL :func_2
-		PUSH BX
+		PUSH BX	# back to calling func frame
 		PUSH 2
 		SUB
 		SET BX
 
-		PUSH EX
+		PUSH EX	# setting the end of calling func frame
 		PUSH 1
 		SUB
 		SET EX
 
 		PUSH RX
 
-		SET [EX+1]
-		SET [EX+0]
-		PUSH BX
+		SET [EX+1]	# passing arguments from stack in required order
+		SET [EX+0]	# passing arguments from stack in required order
+		PUSH BX	# leave calling func frame
 		PUSH 2
 		ADD
 		SET BX
 
-		PUSH EX
+		PUSH EX	# setting the end of called func frame
 		PUSH 2
 		ADD
 		SET EX
 
 		CALL :func_1
-		PUSH BX
+		PUSH BX	# back to calling func frame
 		PUSH 2
 		SUB
 		SET BX
 
-		PUSH EX
+		PUSH EX	# setting the end of calling func frame
 		PUSH 2
 		SUB
 		SET EX
 
 		PUSH RX
-		MUL
+		MUL	# bin operation
 
-		
+
+
+		# free parameters of fact
 		PUSH EX
 		PUSH 0
 		SUB
 		SET EX
 
-		SET RX
+		SET RX	# set returned value
 		PUSH 1
 		SET VX
 		RET
 
+	# free locals
 	PUSH EX
 	PUSH 0
 	SUB
@@ -183,149 +212,174 @@ JUMP :skip_1
 
 	:end_if_1
 
-	PUSH 1.000000
+	PUSH 1.000000	# number
 
-	
+
+
+	# free parameters of fact
 	PUSH EX
 	PUSH 0
 	SUB
 	SET EX
 
-	SET RX
+	SET RX	# set returned value
 	PUSH 1
 	SET VX
 	RET
 
+# normal termination, free parameters of fact
 PUSH EX
 PUSH 0
 SUB
 SET EX
 
-PUSH 0
+PUSH 0	# normal termination
 SET VX
 RET
 :skip_1
 
 JUMP :skip_3
-:func_3
+:func_3	# by_ptr
 
-	PUSH BX
-	PUSH 1
+	PUSH BX	# variable, get current static link
+	PUSH 1	# offset
 	ADD
-	SET AX
+
+	SET AX	# take lvalue value
 	PUSH [AX]
-	SET MX
-	PUSH BX
+
+	# DEM
+
+	SET MX	# asl mem left operand address
+
+	PUSH BX	# set current static link
 	SET [EX]
 
-	PUSH [EX]
+	PUSH [EX]	# static link descent
+
 	SET PX
 	PUSH [PX]
 	SET [EX]
 
-	PUSH [EX]
-	PUSH BX
-	PUSH 2
+	PUSH [EX]	# save result link at stack
+	# argument 1
+	PUSH BX	# variable, get current static link
+	PUSH 2	# offset
 	ADD
-	SET AX
+
+	SET AX	# take lvalue value
 	PUSH [AX]
 
-	SET [EX+1]
-	SET [EX+0]
-	PUSH BX
+	SET [EX+1]	# passing arguments from stack in required order
+	SET [EX+0]	# passing arguments from stack in required order
+	PUSH BX	# leave calling func frame
 	PUSH 3
 	ADD
 	SET BX
 
-	PUSH EX
+	PUSH EX	# setting the end of called func frame
 	PUSH 2
 	ADD
 	SET EX
 
 	CALL :func_1
-	PUSH BX
+	PUSH BX	# back to calling func frame
 	PUSH 3
 	SUB
 	SET BX
 
-	PUSH EX
+	PUSH EX	# setting the end of calling func frame
 	PUSH 2
 	SUB
 	SET EX
 
 	PUSH RX
-	SET [MX]
+	SET [MX]	# asl assignment
 	PUSH MX
-	SET AX
+
+	SET AX	# take lvalue value
 	PUSH [AX]
-	SET DX
+	SET DX	# clearing stack
 
 
+# normal termination, free parameters of by_ptr
 PUSH EX
 PUSH 0
 SUB
 SET EX
 
-PUSH 0
+PUSH 0	# normal termination
 SET VX
 RET
 :skip_3
 
-PUSH BX
+PUSH BX	# set current static link
 SET [EX]
 
-PUSH [EX]
-PUSH EX
+PUSH [EX]	# save result link at stack
+# argument 1
+PUSH EX	# init, frame expansion by local variable
 PUSH 1
 ADD
 SET EX
-PUSH BX
+
+PUSH BX	# new local variable address
 PUSH 3
 ADD
-SET MX
-PUSH 0.000000
-SET [MX]
+
+SET MX	# asl mem left operand address
+
+PUSH 0.000000	# number
+
+SET [MX]	# asl assignment
 PUSH MX
 
-PUSH 4.000000
+# POI
 
-SET [EX+2]
-SET [EX+1]
-SET [EX+0]
-PUSH BX
+
+# argument 2
+PUSH 4.000000	# number
+
+
+SET [EX+2]	# passing arguments from stack in required order
+SET [EX+1]	# passing arguments from stack in required order
+SET [EX+0]	# passing arguments from stack in required order
+PUSH BX	# leave calling func frame
 PUSH 4
 ADD
 SET BX
 
-PUSH EX
+PUSH EX	# setting the end of called func frame
 PUSH 3
 ADD
 SET EX
 
 CALL :func_3
-PUSH BX
+PUSH BX	# back to calling func frame
 PUSH 4
 SUB
 SET BX
 
-PUSH EX
+PUSH EX	# setting the end of calling func frame
 PUSH 3
 SUB
 SET EX
 
 PUSH RX
-SET DX
+SET DX	# clearing stack
 
-PUSH BX
-PUSH 3
+PUSH BX	# variable, get current static link
+PUSH 3	# offset
 ADD
-SET AX
+
+SET AX	# out lvalue
 PUSH [AX]
 OUT
 PUSH AX
-SET AX
+
+SET AX	# take lvalue value
 PUSH [AX]
-SET DX
+SET DX	# clearing stack
 
 
 HLT

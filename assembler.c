@@ -49,9 +49,11 @@ struct Assembler_ctx {
 
 char* GetCodeBuffer(const char* filename); // REVIEW get double arguments
 
+Make_err_t MakeCodeFile(const char* filename, char* code_buffer); // NOTE signature
+
 void ResetContext(Assembler_ctx* ctx);
 
-Make_err_t MakeCodeFile(const char* filename, char* code_buffer); // NOTE signature
+void SkipComment(char* code_buffer, Assembler_ctx* ctx);
 
 Make_err_t MakeVerify(Assembler_ctx* ctx);
 
@@ -127,15 +129,6 @@ char* GetCodeBuffer(const char* filename) {
 }
 
 
-void ResetContext(Assembler_ctx* ctx) {
-    assert(ctx != NULL);
-
-    ctx->offset = 0;
-    ctx->read_symbols_count = 0;
-    ctx->next_is_argument = 0;
-}
-
-
 #define WRITE(variable, file) fwrite(&variable, sizeof(variable), 1, file);
 
 Make_err_t MakeCodeFile(const char* filename, char* code_buffer) { // STUB split on funk
@@ -157,6 +150,12 @@ Make_err_t MakeCodeFile(const char* filename, char* code_buffer) { // STUB split
         WRITE(ctx.signature, ctx.code_file);
 
         while(sscanf(code_buffer + ctx.offset, "%s%n", ctx.lexeme, &ctx.read_symbols_count) > 0) {
+            if (ctx.lexeme[0] == '#') {
+                ctx.offset += ctx.read_symbols_count;
+                SkipComment(code_buffer, &ctx);
+                continue;
+            }
+
             ctx.offset += ctx.read_symbols_count;
 
             if (MakeVerify(&ctx) != MAKE_NORMAL) // NOTE verify
@@ -198,10 +197,22 @@ Make_err_t MakeCodeFile(const char* filename, char* code_buffer) { // STUB split
         fseek(ctx.code_file, 0, SEEK_SET);
     }
 
-
-
     fclose(ctx.code_file);
     return MAKE_NORMAL;
+}
+
+void ResetContext(Assembler_ctx* ctx) {
+    assert(ctx != NULL);
+
+    ctx->offset = 0;
+    ctx->read_symbols_count = 0;
+    ctx->next_is_argument = 0;
+}
+
+void SkipComment(char* code_buffer, Assembler_ctx* ctx) {
+    assert(ctx != NULL);
+
+    while (code_buffer[ctx->offset++] != '\n');
 }
 
 

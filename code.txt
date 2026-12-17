@@ -1,13 +1,23 @@
-# fun⟨a|b⟩ [
-    #x ← a + bˇ
+#one ← 1ˇ
+#step← 1ˇ
 
-    ㄗㄠㄒ z +xˇ
+#fact⟨a⟩ [
+    #ms⟨⟩ [
+        #zˇ
+        ㄗㄠㄒ a-step ˇ
+    ]
+
+    |\/ ⟨a > one⟩ [
+        ㄗㄠㄒ a×fact⟨ms⟨⟩⟩ˇ
+    ]
+
+    ㄗㄠㄒ 1ˇ
 ]
 
-\/\/ㄐ|ㄥㄠ ⟨5 < 4⟩[
-    #x ← 4 < «34ˇ
-    ˇˇ
-    ˇ
-    #y ← 2>>⟨#f ← 23⟩ˇ
-    #z ← fun⟨y|2+5⟩ˇ
+#by_ptr⟨ptr|n⟩ [
+    >ptr← fact⟨n⟩ˇ
 ]
+
+#result ← 0ˇ
+by_ptr⟨<result|4⟩ˇ
+«result ˇ

@@ -1,12 +1,12 @@
 #define MAX_PARAMS_COUNT 20
 #define DEFAULT_NESTING_DEPTH 10
-#define START_SEGMENT 0
+#define START_SEGMENT 100
 
 struct Variable_cell_t {
     Variable_cell_t* next;
 
     wchar_t* name;
-    size_t offset;
+    int offset;
 };
 
 struct Function_cell_t {
@@ -18,7 +18,7 @@ struct Function_cell_t {
 };
 
 struct Name_tab_t {
-    wchar_t* function_name;
+    const wchar_t* function_name;
 
     Variable_cell_t* variables_head = NULL; // paranetri funkcii frayma hranatsa sdes je
     int mem_frame_size;
@@ -35,13 +35,13 @@ struct Name_tab_t {
 
 typedef enum {GEN_NORMAL = 0, GEN_MEMORY_ERROR = 1, GEN_UNDEF_REFERENCE_ERROR = 2,
               GEN_ARGS_COUNT_ERROR = 3, GEN_REDEFINE_ERROR = 4,
-              GEN_UNKNOWN_OP_ERROR = 5, GEN_INCORRECT_EXPR_ERROR = 6
+              GEN_UNKNOWN_OP_ERROR = 5, GEN_INCORRECT_EXPR_ERROR = 6,
               GEN_DECLARE_ERROR = 7, GEN_LVALUE_ERROR = 8}       Gen_err_t;
-typedef enum {L_VALUE = 1, R_VALUE = 0}                          Operand_type_t;
+typedef enum {ERROR_VALUE = -1, R_VALUE = 0, L_VALUE = 1}        Operand_type_t;
 
 struct Gen_ctx_t {
     FILE*     asm_file;
-    wchar_t*  code
+    wchar_t*  code;
     Tree_t*   parse_tree;
     Stack_t*  name_tab_stk;
     int       next_function_number;
@@ -51,8 +51,21 @@ struct Gen_ctx_t {
     Gen_err_t error;
 };
 
-#undef  ASSERT_GEN_CTX
-#define ASSERT_GEN_CTX assert(gen_ctx != NULL); assert(gen_ctx->code != NULL); assert(gen_ctx->parse_tree != NULL); assert(gen_ctx->frame_stk != NULL);
+#undef IS_NUM
+#undef IS_NAME
+#undef IS_DEF
+#undef IS_IF
+#undef IS_WHILE
+#undef IS_RET
+#undef IS_INIT
+#undef IS_IN
+#undef IS_POI
+#undef IS_OUT
+#undef IS_DEM
+#undef IS_ASL
+#undef IS_ASR
+
+#define ASSERT_GEN_CTX assert(gen_ctx != NULL); assert(gen_ctx->code != NULL); assert(gen_ctx->parse_tree != NULL); assert(gen_ctx->name_tab_stk != NULL);
 #define CUR_NAME_TAB gen_ctx->name_tab_stk->data[gen_ctx->name_tab_stk->size - 1]
 
 #define PLUS_TAB gen_ctx->tabs_count++;
@@ -62,12 +75,16 @@ struct Gen_ctx_t {
 #define IS_NUM(node)   ((node != NULL) && (node->kind == NUM))
 #define IS_OP(node)    ((node != NULL) && (node->kind == OP))
 #define IS_NAME(node)  ((node != NULL) && (node->kind == NAME) && (node->value.name != NULL))
+#define IS_UN(node)    (IS_OP(node) && (node->left_branch == NULL) && (node->right_branch != NULL))
+#define IS_BIN(node)   (IS_OP(node) && (node->left_branch != NULL) && (node->right_branch != NULL))
 
 #define IS_INIT(node)  (IS_OP(node) && (node->value.operation == INIT) && (node->left_branch == NULL) && IS_NAME(node->right_branch))
-#define IS_IN(node)    (IS_OP(node) && (node->value.operation == IN) && (node->left_branch == NULL) && (node->right_branch != NULL))
-#define IS_POI(node)   (IS_OP(node) && (node->value.operation == POI) && (node->left_branch == NULL) && (node->right_branch != NULL))
-#define IS_OUT(node)    (IS_OP(node) && (node->value.operation == OUT) && (node->left_branch == NULL) && (node->right_branch != NULL))
-#define IS_DEM(node)   (IS_OP(node) && (node->value.operation == DEM) && (node->left_branch == NULL) && (node->right_branch != NULL))
+#define IS_IN(node)    (IS_UN(node) && (node->value.operation == IN))
+#define IS_POI(node)   (IS_UN(node) && (node->value.operation == POI))
+#define IS_OUT(node)   (IS_UN(node) && (node->value.operation == OUT))
+#define IS_DEM(node)   (IS_UN(node) && (node->value.operation == DEM))
+#define IS_ASL(node)   (IS_BIN(node) && (node->value.operation == ASL))
+#define IS_ASR(node)   (IS_BIN(node) && (node->value.operation == ASR))
 
 #define IS_DEF(node)   ((node != NULL) && (node->kind == DEF) && (node->value.define != NULL))
 #define IS_IF(node)    (IS_OP(node) && (node->value.operation == IF) && (node->left_branch != NULL))
@@ -77,13 +94,34 @@ struct Gen_ctx_t {
 #define IS_ARG(node)   (IS_OP(node) && (node->value.operation == ARG) && (node->left_branch != NULL))
 #define IS_PAR(node)   (IS_OP(node) && (node->value.operation == PAR) && IS_NAME(node->left_branch))
 
-#define CodeGeneratorError(message, object) fwprintf(stderr, L"cod generator: %hs - %hs\n", message, object);\
-                                            PrintLocation(gen_ctx->code, node->in_code_ptr, node->line);
+#define CodeGeneratorError(message, object) fwprintf(stderr, L"cod generator: %hs - %hs/%ls\n", message, object, object);\
+                                            PrintLocation(gen_ctx->code, NODE->in_code_ptr, NODE->line);
 
 struct Operation_calc_t {
     Operation_number_t operation_number;
     Operand_type_t (*OpCalcExpr)(Gen_ctx_t*, Tree_node_t*);
 };
+
+Operand_type_t InitCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t InCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t PoiCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t OutCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t DemCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t CallCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t AslCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t AsrCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t AddCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t SubCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t MulCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t DivCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t PowCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t BelCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t AboCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t EbeCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t EabCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t EqCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t AndCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t OrCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
 
 Operation_calc_t OperationsCalc[] = {
     {ADD,  &AddCalcExpr},//B
@@ -91,8 +129,8 @@ Operation_calc_t OperationsCalc[] = {
     {MUL,  &MulCalcExpr},//B
     {DIV,  &DivCalcExpr},//B
     {POW,  &PowCalcExpr},//B
-    {ASL,  &AslCalcExpr},
-    {ASR,  &AsrCalcExpr},
+    {ASL,  &AslCalcExpr}, //OK
+    {ASR,  &AsrCalcExpr}, //OK
     {BEL,  &BelCalcExpr},//B
     {ABO,  &AboCalcExpr},//B
     {EBE,  &EbeCalcExpr},//B
@@ -108,6 +146,46 @@ Operation_calc_t OperationsCalc[] = {
     {CALL, &CallCalcExpr}, //OK
 };
 
+Gen_err_t GenerateCode(FILE* asm_file, wchar_t* code, Tree_t* parse_tree);
+
+void ActGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+
+void CallGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+void PushStaticLink(Gen_ctx_t* gen_ctx, int calling_func_level, int called_func_level);
+int  PushArgs(Gen_ctx_t* gen_ctx, Tree_node_t* start_arg_node);
+void SetFrame(Gen_ctx_t* gen_ctx, int called_func_args_count);
+void DoCall(Gen_ctx_t* gen_ctx, Name_tab_t* tab, int called_func_number, int called_func_args_count);
+
+void DefGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Variable_cell_t* GetParams(Gen_ctx_t* gen_ctx, Tree_node_t* start_param_node, int* p_params_count);
+void MakeFuncCode(Gen_ctx_t* gen_ctx, Tree_node_t* def_node, int function_number);
+
+void IfGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+
+void WhileGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+
+void RetGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+
+void ExpressionGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t CalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t CalcNumber(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t CalcVariable(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t BinOpCalcDem(Gen_ctx_t* gen_ctx, Tree_node_t* node, const char* command_designation);
+
+void FreeLocals(Gen_ctx_t* gen_ctx, int locals_variables_count);
+void RollBackFrame(Gen_ctx_t* gen_ctx, int locals_variables_count);
+void FreeNameTab(Name_tab_t* tab);
+int  GetVarFrameLevel(Stack_t* name_tab_stk, wchar_t* variable_name, int* p_var_offset);
+int  GetFuncFrameLevel(Stack_t* name_tab_stk, wchar_t* function_name, int* p_func_number, int* p_func_params_count);
+void AddVariable(Name_tab_t* tab, wchar_t* variable_name);
+void AddFunction(Name_tab_t* tab, wchar_t* function_name, int params_count, int function_number);
+Variable_cell_t* InitVariable(Variable_cell_t* next, wchar_t* variable_name, int offset);
+Function_cell_t* InitFunction(Function_cell_t* next, wchar_t* function_name, int params_count, int function_number);
+void CutVariable(Name_tab_t* tab);
+void CutFunction(Name_tab_t* tab);
+bool IsVarDefined(Stack_t* name_tab_stk, wchar_t* variable_name);
+bool IsFuncDefined(Stack_t* name_tab_stk, wchar_t* function_name);
+
 
 Gen_err_t GenerateCode(FILE* asm_file, wchar_t* code, Tree_t* parse_tree) {
     assert(asm_file != NULL); assert(code != NULL); assert(parse_tree != NULL);
@@ -116,7 +194,7 @@ Gen_err_t GenerateCode(FILE* asm_file, wchar_t* code, Tree_t* parse_tree) {
     if (name_tab_stk == NULL)
         return GEN_MEMORY_ERROR;
 
-    Name_tab_t global_tab = {L"main", NULL, 0, 0, NULL};
+    Name_tab_t global_tab = {L"global space", NULL, 0, 0, NULL};
 
     StackPush(name_tab_stk, &global_tab);
 
@@ -125,17 +203,24 @@ Gen_err_t GenerateCode(FILE* asm_file, wchar_t* code, Tree_t* parse_tree) {
     fprintf(gen_ctx.asm_file, "PUSH %d\n", START_SEGMENT);
     fprintf(gen_ctx.asm_file, "SET BX\n");
     fprintf(gen_ctx.asm_file, "PUSH BX\n");
+    fprintf(gen_ctx.asm_file, "PUSH 1\n");
+    fprintf(gen_ctx.asm_file, "ADD\n");
     fprintf(gen_ctx.asm_file, "SET EX\n\n");
 
-    GenAct(&gen_ctx, parse_tree->root);
+    ActGenCode(&gen_ctx, parse_tree->root);
 
     fprintf(gen_ctx.asm_file, "HLT\n");
 
+    FreeNameTab(&global_tab);
+
     StackDestroy(name_tab_stk);
 
-    return gen_ctx.err;
+    return gen_ctx.error;
 }
 
+
+#undef NODE
+#define NODE node
 
 void ActGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     ASSERT_GEN_CTX;
@@ -170,27 +255,29 @@ void CallGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
                                                &called_func_number, &called_func_params_count);
 
     if (called_func_level < 0) {
-        CodeGeneratorError("undefined reference", left_branch->value.name);
+        CodeGeneratorError("undefined reference", node->left_branch->value.name);
         gen_ctx->error = GEN_UNDEF_REFERENCE_ERROR;
         return;
     }
 
     int calling_func_level = gen_ctx->name_tab_stk->size;
 
-    PushStaticLink(calling_func_level, called_func_level);
+    PushStaticLink(gen_ctx, calling_func_level, called_func_level);
     int called_func_args_count = PushArgs(gen_ctx, node->right_branch);
-    SetFrame(called_func_args_count);
+    SetFrame(gen_ctx, called_func_args_count);
 
     if (called_func_args_count != called_func_params_count) {
-        CodeGeneratorError("incorrect arguments count", left_branch->value.name);
+        CodeGeneratorError("incorrect arguments count", node->left_branch->value.name);
         gen_ctx->error = GEN_ARGS_COUNT_ERROR;
         return;
     }
 
-    DoCall(CUR_NAME_TAB, called_func_number, called_func_args_count);
+    DoCall(gen_ctx, CUR_NAME_TAB, called_func_number, called_func_args_count);
 }
 
-void PushStaticLink(int calling_func_level, int called_func_level) {
+void PushStaticLink(Gen_ctx_t* gen_ctx, int calling_func_level, int called_func_level) {
+    ASSERT_GEN_CTX;
+
     TAB; fprintf(gen_ctx->asm_file, "PUSH BX\n");
     TAB; fprintf(gen_ctx->asm_file, "SET [EX]\n\n");
 
@@ -220,13 +307,16 @@ int PushArgs(Gen_ctx_t* gen_ctx, Tree_node_t* start_arg_node) {
     return called_func_args_count;
 }
 
-void SetFrame(int called_func_args_count) {
-    for (int offset = called_func_args_count; offset >= 0; offset--)
-        TAB; fprintf(gen_ctx->asm_file, "SET [EX + %d]\n", offset);
+void SetFrame(Gen_ctx_t* gen_ctx, int called_func_args_count) {
+    ASSERT_GEN_CTX;
+
+    for (int offset = called_func_args_count; offset >= 0; offset--) {
+        TAB; fprintf(gen_ctx->asm_file, "SET [EX+%d]\n", offset);
+    }
 }
 
-void DoCall(Name_tab_t* tab, int called_func_number, int called_func_args_count) {
-    assert(tab != NULL);
+void DoCall(Gen_ctx_t* gen_ctx, Name_tab_t* tab, int called_func_number, int called_func_args_count) {
+    ASSERT_GEN_CTX; assert(tab != NULL);
 
     TAB; fprintf(gen_ctx->asm_file, "PUSH BX\n"); // BX += (calling funk param count + 1(static_link))
     TAB; fprintf(gen_ctx->asm_file, "PUSH %d\n", tab->frame_size + 1);
@@ -238,7 +328,7 @@ void DoCall(Name_tab_t* tab, int called_func_number, int called_func_args_count)
     TAB; fprintf(gen_ctx->asm_file, "ADD\n");
     TAB; fprintf(gen_ctx->asm_file, "SET EX\n\n");
 
-    TAB; fprintf(gen_ctx->asm_file, "CALL func_%d:", called_func_number);
+    TAB; fprintf(gen_ctx->asm_file, "CALL :func_%d\n", called_func_number);
 
     TAB; fprintf(gen_ctx->asm_file, "PUSH BX\n"); // BX -= (calling funk param count + 1(static_link))
     TAB; fprintf(gen_ctx->asm_file, "PUSH %d\n", tab->frame_size + 1);
@@ -262,7 +352,7 @@ void DefGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     }
 
     int params_count = 0;
-    Variable_cell_t* variables_head = GetParams(node->left_branch, &params_count);
+    Variable_cell_t* variables_head = GetParams(gen_ctx, node->left_branch, &params_count);
 
     int function_number = gen_ctx->next_function_number++;
 
@@ -278,6 +368,9 @@ void DefGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
 
     StackPop(gen_ctx->name_tab_stk);
 }
+
+#undef NODE
+#define NODE param_node->left_branch
 
 Variable_cell_t* GetParams(Gen_ctx_t* gen_ctx, Tree_node_t* start_param_node, int* p_params_count) {
     ASSERT_GEN_CTX; assert(p_params_count != NULL);
@@ -318,11 +411,14 @@ Variable_cell_t* GetParams(Gen_ctx_t* gen_ctx, Tree_node_t* start_param_node, in
     return variables_head;
 }
 
+#undef NODE
+#define NODE node
+
 void MakeFuncCode(Gen_ctx_t* gen_ctx, Tree_node_t* def_node, int function_number) {
     ASSERT_GEN_CTX; assert(IS_DEF(def_node));
 
-    TAB; fprintf(gen_ctx->asm_file, "JUMP skip_%d:\n", function_number);
-    TAB; fprintf(gen_ctx->asm_file, "func_%d:\n\n", function_number);
+    TAB; fprintf(gen_ctx->asm_file, "JUMP :skip_%d\n", function_number);
+    TAB; fprintf(gen_ctx->asm_file, ":func_%d\n\n", function_number);
 
     PLUS_TAB;
     ActGenCode(gen_ctx, def_node->right_branch);
@@ -333,7 +429,7 @@ void MakeFuncCode(Gen_ctx_t* gen_ctx, Tree_node_t* def_node, int function_number
     TAB; fprintf(gen_ctx->asm_file, "PUSH 0\n");
     TAB; fprintf(gen_ctx->asm_file, "SET VX\n");
     TAB; fprintf(gen_ctx->asm_file, "RET\n");
-    TAB; fprintf(gen_ctx->asm_file, "skip_%d:\n\n", function_number);
+    TAB; fprintf(gen_ctx->asm_file, ":skip_%d\n\n", function_number);
 }
 
 
@@ -344,20 +440,20 @@ void IfGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
 
     ExpressionGenCode(gen_ctx, node->left_branch);
     TAB; fprintf(gen_ctx->asm_file, "PUSH 0\n");
-    TAB; fprintf(gen_ctx->asm_file, "JNE if_%d:\n", if_number);
-    TAB; fprintf(gen_ctx->asm_file, "JUMP end_if_%d:\n\n", if_number);
+    TAB; fprintf(gen_ctx->asm_file, "JNE :if_%d\n", if_number);
+    TAB; fprintf(gen_ctx->asm_file, "JUMP :end_if_%d\n\n", if_number);
 
-    TAB; fprintf(gen_ctx->asm_file, "if_%d:\n\n", if_number);
+    TAB; fprintf(gen_ctx->asm_file, ":if_%d\n\n", if_number);
 
-    int mem_frame_size = CUR_TAB->frame_size;
+    int mem_frame_size = CUR_NAME_TAB->frame_size;
 
     PLUS_TAB;
     ActGenCode(gen_ctx, node->right_branch);
     MINUS_TAB;
 
-    FreeLocals(gen_ctx, CUR_TAB->frame_size - mem_frame_size);
+    FreeLocals(gen_ctx, CUR_NAME_TAB->frame_size - mem_frame_size);
 
-    TAB; fprintf(gen_ctx->asm_file, "end_if_%d:\n\n", if_number);
+    TAB; fprintf(gen_ctx->asm_file, ":end_if_%d\n\n", if_number);
 }
 
 
@@ -366,25 +462,25 @@ void WhileGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
 
     int while_number = gen_ctx->next_while_number++;
 
-    TAB; fprintf(gen_ctx->asm_file, "cycle_while_%d:\n", while_number);
+    TAB; fprintf(gen_ctx->asm_file, ":cycle_while_%d\n", while_number);
     ExpressionGenCode(gen_ctx, node->left_branch);
     TAB; fprintf(gen_ctx->asm_file, "PUSH 0\n");
-    TAB; fprintf(gen_ctx->asm_file, "JNE while_%d:\n", while_number);
-    TAB; fprintf(gen_ctx->asm_file, "JUMP end_while_%d:\n\n", while_number);
+    TAB; fprintf(gen_ctx->asm_file, "JNE :while_%d\n", while_number);
+    TAB; fprintf(gen_ctx->asm_file, "JUMP :end_while_%d\n\n", while_number);
 
-    TAB; fprintf(gen_ctx->asm_file, "while_%d:\n\n", while_number);
+    TAB; fprintf(gen_ctx->asm_file, ":while_%d\n\n", while_number);
 
-    int mem_frame_size = CUR_TAB->frame_size;
+    int mem_frame_size = CUR_NAME_TAB->frame_size;
 
     PLUS_TAB;
     ActGenCode(gen_ctx, node->right_branch);
     MINUS_TAB;
 
-    FreeLocals(gen_ctx, CUR_TAB->frame_size - mem_frame_size);
+    FreeLocals(gen_ctx, CUR_NAME_TAB->frame_size - mem_frame_size);
 
-    TAB; fprintf(gen_ctx->asm_file, "JUMP cycle_while_%d:\n\n", while_number);
+    TAB; fprintf(gen_ctx->asm_file, "JUMP :cycle_while_%d\n\n", while_number);
 
-    TAB; fprintf(gen_ctx->asm_file, "end_while_%d:\n\n", while_number);
+    TAB; fprintf(gen_ctx->asm_file, ":end_while_%d\n\n", while_number);
 }
 
 
@@ -402,7 +498,7 @@ void RetGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         TAB; fprintf(gen_ctx->asm_file, "SET VX\n");
     }
     else {
-        RollBackFrame(CUR_NAME_TAB->frame_size - CUR_NAME_TAB->mem_frame_size);
+        RollBackFrame(gen_ctx, CUR_NAME_TAB->frame_size - CUR_NAME_TAB->mem_frame_size);
 
         TAB; fprintf(gen_ctx->asm_file, "PUSH 0\n");
         TAB; fprintf(gen_ctx->asm_file, "SET VX\n");
@@ -416,16 +512,18 @@ void ExpressionGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     ASSERT_GEN_CTX; assert(node != NULL);
 
     if (CalcExpr(gen_ctx, node) == L_VALUE) {
-        TAB; fprintf("SET AX\n");
-        TAB; fprintf("PUSH [AX]\n");
+        TAB; fprintf(gen_ctx->asm_file, "SET AX\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
     }
+
+    fprintf(gen_ctx->asm_file, "\n");
 }
 
 Operand_type_t CalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     if (IS_NUM(node))
-        return CalcNumber(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+        return CalcNumber(gen_ctx, node);
     else if (IS_NAME(node))
-        return CalcVariable(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+        return CalcVariable(gen_ctx, node);
     else if (IS_OP(node)) {
         for (int op_index = 0; op_index < (sizeof(OperationsCalc) / sizeof(Operation_calc_t));
             op_index++) {
@@ -447,7 +545,7 @@ Operand_type_t CalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
 Operand_type_t CalcNumber(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     ASSERT_GEN_CTX; assert(IS_NUM(node));
 
-    TAB; fprintf(gen_ctx->asm_file, "PUSH %lf\n", node->value.number);
+    TAB; fprintf(gen_ctx->asm_file, "PUSH %d\n", node->value.number);
 
     return R_VALUE;
 }
@@ -487,14 +585,14 @@ Operand_type_t InitCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         return ERROR_VALUE;
     }
 
-    AddVariable(CUR_TAB, node->right_branch->value.name);
+    AddVariable(CUR_NAME_TAB, node->right_branch->value.name);
     TAB; fprintf(gen_ctx->asm_file, "PUSH EX\n");
     TAB; fprintf(gen_ctx->asm_file, "PUSH 1\n");
     TAB; fprintf(gen_ctx->asm_file, "ADD\n");
     TAB; fprintf(gen_ctx->asm_file, "SET EX\n");
 
     TAB; fprintf(gen_ctx->asm_file, "PUSH BX\n");
-    TAB; fprintf(gen_ctx->asm_file, "PUSH %d\n", CUR_TAB->frame_size);
+    TAB; fprintf(gen_ctx->asm_file, "PUSH %d\n", CUR_NAME_TAB->frame_size);
     TAB; fprintf(gen_ctx->asm_file, "ADD\n");
 
     return L_VALUE;
@@ -535,7 +633,7 @@ Operand_type_t OutCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     ASSERT_GEN_CTX; assert(IS_OUT(node));
 
     Operand_type_t operand_type = CalcExpr(gen_ctx, node->right_branch);
-    if (operand_type == L_VALUE) {
+    if (operand_type == L_VALUE) { // pozvolaet vivesti peremennuyu pered prisvaivaniem
         TAB; fprintf(gen_ctx->asm_file, "SET AX\n");
         TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
         TAB; fprintf(gen_ctx->asm_file, "OUT\n");
@@ -551,7 +649,7 @@ Operand_type_t OutCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     return operand_type;
 }
 
-Operand_type_t DemCalcDem(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+Operand_type_t DemCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     ASSERT_GEN_CTX; assert(IS_DEM(node));
 
     Operand_type_t operand_type = CalcExpr(gen_ctx, node->right_branch);
@@ -567,7 +665,7 @@ Operand_type_t DemCalcDem(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         return ERROR_VALUE;
 }
 
-Operand_type_t CallCalcDem(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+Operand_type_t CallCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     ASSERT_GEN_CTX; assert(IS_CALL(node));
 
     CallGenCode(gen_ctx, node);
@@ -576,19 +674,125 @@ Operand_type_t CallCalcDem(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     return R_VALUE;
 }
 
+Operand_type_t AslCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+    ASSERT_GEN_CTX; assert(IS_ASL(node));
+
+    if (CalcExpr(gen_ctx, node->left_branch) == L_VALUE) {
+        TAB; fprintf(gen_ctx->asm_file, "SET MX\n");
+
+        Operand_type_t right_operand_type = CalcExpr(gen_ctx, node->right_branch);
+        if (right_operand_type == L_VALUE) {
+            TAB; fprintf(gen_ctx->asm_file, "SET AX\n");
+            TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
+        }
+        else if (right_operand_type == R_VALUE)
+            ;
+        else
+            return ERROR_VALUE;
+
+        TAB; fprintf(gen_ctx->asm_file, "SET [MX]\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH MX\n");
+
+        return L_VALUE;
+    }
+    else {
+        CodeGeneratorError("to left assignment operator require lvalue as left operand", __func__);
+        gen_ctx->error = GEN_LVALUE_ERROR;
+        return ERROR_VALUE;
+    }
+}
+
+Operand_type_t AsrCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+    ASSERT_GEN_CTX; assert(IS_ASR(node));
+
+    if (CalcExpr(gen_ctx, node->right_branch) == L_VALUE) {
+        TAB; fprintf(gen_ctx->asm_file, "SET MX\n");
+
+        Operand_type_t left_operand_type = CalcExpr(gen_ctx, node->left_branch);
+        if (left_operand_type == L_VALUE) {
+            TAB; fprintf(gen_ctx->asm_file, "SET AX\n");
+            TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
+        }
+        else if (left_operand_type == R_VALUE)
+            ;
+        else
+            return ERROR_VALUE;
+
+        TAB; fprintf(gen_ctx->asm_file, "SET [MX]\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH MX\n");
+
+        return L_VALUE;
+    }
+    else {
+        CodeGeneratorError("to right assignment operator require lvalue as right operand", __func__);
+        gen_ctx->error = GEN_LVALUE_ERROR;
+        return ERROR_VALUE;
+    }
+}
+
+#define OP_CALC_EXPR(func_prefix, operation_number, command)                                \
+Operand_type_t func_prefix ## CalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {             \
+    ASSERT_GEN_CTX; assert(IS_BIN(node)); assert(node->value.operation == operation_number);\
+                                                                                            \
+    return BinOpCalcDem(gen_ctx, node, #command);                                           \
+}
+
+OP_CALC_EXPR(Add, ADD, ADD)
+OP_CALC_EXPR(Sub, SUB, SUB)
+OP_CALC_EXPR(Mul, MUL, MUL)
+OP_CALC_EXPR(Div, DIV, DIV)
+OP_CALC_EXPR(Pow, POW, POW)
+OP_CALC_EXPR(Bel, BEL, BEL)
+OP_CALC_EXPR(Abo, ABO, ABO)
+OP_CALC_EXPR(Ebe, EBE, EBE)
+OP_CALC_EXPR(Eab, EAB, EAB)
+OP_CALC_EXPR(Eq,  EQ,  EQ)
+OP_CALC_EXPR(And, AND, AND)
+OP_CALC_EXPR(Or,  OR,  OR)
+
+Operand_type_t BinOpCalcDem(Gen_ctx_t* gen_ctx, Tree_node_t* node, const char* command_designation) {
+    ASSERT_GEN_CTX; assert(IS_BIN(node)); assert(command_designation != NULL);
+
+    Operand_type_t left_operand_type = CalcExpr(gen_ctx, node->left_branch);
+    if (left_operand_type == L_VALUE) {
+        TAB; fprintf(gen_ctx->asm_file, "SET AX\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
+    }
+    else if (left_operand_type == R_VALUE)
+        ;
+    else
+        return ERROR_VALUE;
+
+    Operand_type_t right_operand_type = CalcExpr(gen_ctx, node->right_branch);
+    if (right_operand_type == L_VALUE) {
+        TAB; fprintf(gen_ctx->asm_file, "SET AX\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
+    }
+    else if (right_operand_type == R_VALUE)
+        ;
+    else
+        return ERROR_VALUE;
+
+    TAB; fprintf(gen_ctx->asm_file, "%s\n", command_designation);
+
+    return R_VALUE;
+}
+
 
 void FreeLocals(Gen_ctx_t* gen_ctx, int locals_variables_count) { //EX -= (CUR_NAME_TAB->frame_size - mem_frame_size) // free local variables
     ASSERT_GEN_CTX;
 
-    RollBackFrame(locals_variables_count);
+    RollBackFrame(gen_ctx, locals_variables_count);
 
     for (int i = 0; i < (locals_variables_count); i++)
-        CutVariable(CUR_TAB);
+        CutVariable(CUR_NAME_TAB);
 
-    CUR_TAB->frame_size = CUR_TAB->frame_size - locals_variables_count;
+    CUR_NAME_TAB->frame_size = CUR_NAME_TAB->frame_size - locals_variables_count;
 }
 
-void RollBackFrame(int locals_variables_count) {
+void RollBackFrame(Gen_ctx_t* gen_ctx, int locals_variables_count) {
+    ASSERT_GEN_CTX;
+
     TAB; fprintf(gen_ctx->asm_file, "PUSH EX\n");
     TAB; fprintf(gen_ctx->asm_file, "PUSH %d\n", locals_variables_count);
     TAB; fprintf(gen_ctx->asm_file, "SUB\n");
@@ -598,24 +802,22 @@ void RollBackFrame(int locals_variables_count) {
 void FreeNameTab(Name_tab_t* tab) {
     assert(tab != NULL);
 
-    for (int level = 1; level <= name_tab_stk->size; level++) {
-        for (Variable_cell_t* i_variable_cell = name_tab_stk->data[level - 1]->variables_head;
-             i_variable_cell != NULL) {
-            Variable_cell_t* mem_next = i_variable_cell->next;
+    for (Variable_cell_t* i_variable_cell = tab->variables_head;
+         i_variable_cell != NULL; ) {
+        Variable_cell_t* mem_next = i_variable_cell->next;
 
-            free(i_variable_cell);
+        free(i_variable_cell);
 
-            i_variable_cell = mem_next;
-        }
+        i_variable_cell = mem_next;
+    }
 
-        for (Function_cell_t* i_function_cell = name_tab_stk->data[level - 1]->functions_head;
-             i_function_cell != NULL) {
-            Function_cell_t* mem_next = i_function_cell->next;
+    for (Function_cell_t* i_function_cell = tab->functions_head;
+         i_function_cell != NULL; ) {
+        Function_cell_t* mem_next = i_function_cell->next;
 
-            free(i_function_cell);
+        free(i_function_cell);
 
-            i_function_cell = mem_next;
-        }
+        i_function_cell = mem_next;
     }
 }
 
@@ -724,7 +926,7 @@ void CutFunction(Name_tab_t* tab) {
     assert(tab != NULL);
 
     if (tab->functions_head != NULL) {
-        Variable_cell_t* mem_next = tab->functions_head->next;
+        Function_cell_t* mem_next = tab->functions_head->next;
 
         free(tab->functions_head);
 

@@ -19,7 +19,6 @@ enum {AND_RANK = 11, OR_RANK = 11,
 #define DCL_TREE parse_tree // must be named as one in Diff()
 #define IN_CODE_PTR in_code_ptr
 #define LINE line
-#define NODE node // must be named as one in Diff()  // STUB
 
 #define _NUM(value)\
     TreeAllocNode(DCL_TREE, {NUM, {.number = value}, 0, IN_CODE_PTR, LINE, NULL, NULL, NULL})
@@ -40,11 +39,6 @@ enum {AND_RANK = 11, OR_RANK = 11,
     DCLNode(DCL_TREE, OP, {.operation = ARG}, -1, IN_CODE_PTR, LINE, left_branch, right_branch)
 #define _DEF(value, left_branch, right_branch)\
     DCLNode(DCL_TREE, DEF, {.define = value}, -1, IN_CODE_PTR, LINE, left_branch, right_branch)
-
-#define _CL\
-    Copy(DCL_TREE, NODE->left_branch)
-#define _CR\
-    Copy(DCL_TREE, NODE->right_branch)
 
 Tree_node_t* DCLNode(Tree_t* new_tree, Node_kind_t node_kind, Tree_type_t value, int operation_rank,
                      wchar_t* in_code_ptr, int line, Tree_node_t* left_branch, Tree_node_t* right_branch);

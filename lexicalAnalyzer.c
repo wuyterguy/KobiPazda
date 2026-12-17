@@ -1,9 +1,9 @@
 /*
 |  :-: val
-<x :-: >x » # V   // TODO >x fictivno
-» :-: # V
+<x :-: val
+» :-:  val
 >x :-: val
-« :-: val
+« :-:  val
 #  :-: V F
 N  :-: val+
 V  :-: val+
@@ -11,7 +11,7 @@ F  :-: ⟨
 O  :-: val
 C  :-: ⟨
 R  :-: val ˇ
-⟨  :-: val
+⟨  :-: val | '⟩'
 ⟩  :-: val+
 [  :-: beg
 ]  :-: beg
@@ -435,7 +435,12 @@ static void GetLTB(Lex_ctx_t* lex_ctx) {
 
     INC_SYM;
 
-    StateBeforeVal(lex_ctx);
+    SkipSpaces(lex_ctx);
+
+    if (CUR_SYM == L'⟩')
+        GetRTB(lex_ctx);
+    else
+        StateBeforeVal(lex_ctx);
 }
 
 static void GetRTB(Lex_ctx_t* lex_ctx) {
@@ -536,7 +541,7 @@ static void GetNumber(Lex_ctx_t* lex_ctx) {
     StateAfterVal(lex_ctx);
 }
 
-static size_t SkipSpaces(Lex_ctx_t* lex_ctx) { // FIXME skip comments
+static size_t SkipSpaces(Lex_ctx_t* lex_ctx) {
     LEX_CTX_ASSERT;
 
     size_t result = 0;

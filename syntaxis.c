@@ -40,3 +40,19 @@ RX // return value
 VX // was value returned
 AX // mem addres for get variable value
 MX // vremennaya pamat
+
+
+# fun⟨a|b⟩ [
+    #x ← a + bˇ
+    #zˇ
+
+    ㄗㄠㄒ z +xˇ
+]
+
+\/\/ㄐ|ㄥㄠ ⟨5 < 4⟩[
+    #x ← 4 < «34ˇ
+    ˇˇ
+    ˇ
+    #y ← <><>2>>⟨#f ← 23⟩ˇ
+    #z ← fun⟨y|2+5⟩ˇ
+]

@@ -19,13 +19,11 @@ asg:: =   add [("->" | "<-") asg]                    // right associative   [] m
 add:: =   mul {('+' | '-') mul}*
 mul:: =   pow {('×' | '/') pow}*
 pow:: =   pref {'^' pref}*
-pref:: =  ('>' | OUT)* br
+pref:: =  ('<', '>' | '»' | '«')* br
 br:: =    ('('expr')') | val
 val:: =   func | var | num
 func:: =  name '⟨' (expr {'|' expr}*) '⟩'
-var:: =   in | ('<' in)
-in::  =   init | ('»' init)
-init:: =   name | ('#' name)
+var:: =   name | ('#' name)
 
 name:: =  NAME
 num:: =   NUM
@@ -43,6 +41,20 @@ struct Syn_ctx_t {
 };
 
 #undef INC_TOKEN
+
+#undef IS_NUM
+#undef IS_NAME
+#undef IS_DEF
+#undef IS_IF
+#undef IS_WHILE
+#undef IS_RET
+#undef IS_INIT
+#undef IS_IN
+#undef IS_POI
+#undef IS_OUT
+#undef IS_DEM
+#undef IS_ASL
+#undef IS_ASR
 
 #define SYN_CTX_ASSERT assert(syn_ctx != NULL); assert(syn_ctx->code != NULL); assert(syn_ctx->token_array != NULL); assert(syn_ctx->parse_tree != NULL);
 #define CUR_TOKEN  syn_ctx->token_array[syn_ctx->token_index]
@@ -190,7 +202,7 @@ static Tree_node_t* GetDef(Syn_ctx_t* syn_ctx) {
 
     Tree_node_t* head_node = GetDefHead(syn_ctx);
     Tree_node_t* body_node = GetBody(syn_ctx);
-    return _DEF(function_name, head_node, body_node); // FIXME mojet prosto izmenit kind u tokena s imenem ctobi v token arr ochishat tolko syntax uzli
+    return _DEF(function_name, head_node, body_node);
 }
 
 static Tree_node_t* GetDefHead(Syn_ctx_t* syn_ctx) {
@@ -389,7 +401,7 @@ static Tree_node_t* GetPow(Syn_ctx_t* syn_ctx) {
 static Tree_node_t* GetPref(Syn_ctx_t* syn_ctx) {
     SYN_CTX_ASSERT;
 
-    if (IS_OUT || IS_DEM) {
+    if (IS_POI || IS_DEM || IS_IN || IS_OUT) {
         Tree_node_t* pref_node = INC_TOKEN;
 
         return Tie(pref_node, NULL, GetPref(syn_ctx));
@@ -466,30 +478,6 @@ static Tree_node_t* GetArg(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetVar(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
-
-    if (IS_POI) {
-        Tree_node_t* poi_node = INC_TOKEN;
-
-        return Tie(poi_node, NULL, GetIn(syn_ctx));
-    }
-    else
-        return GetIn(syn_ctx);
-}
-
-static Tree_node_t* GetIn(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
-
-    if (IS_IN) {
-        Tree_node_t* in_node = INC_TOKEN;
-
-        return Tie(in_node, NULL, GetInit(syn_ctx));
-    }
-    else
-        return GetInit(syn_ctx);
-}
-
-static Tree_node_t* GetInit(Syn_ctx_t* syn_ctx) {
     SYN_CTX_ASSERT;
 
     if (IS_INIT) {

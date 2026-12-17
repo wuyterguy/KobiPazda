@@ -1,0 +1,346 @@
+PUSH 100
+SET BX
+PUSH BX
+PUSH 1
+ADD
+SET EX
+
+PUSH EX
+PUSH 1
+ADD
+SET EX
+PUSH BX
+PUSH 1
+ADD
+SET MX
+PUSH 1.000000
+SET [MX]
+PUSH MX
+SET AX
+PUSH [AX]
+
+PUSH EX
+PUSH 1
+ADD
+SET EX
+PUSH BX
+PUSH 2
+ADD
+SET MX
+PUSH 1.000000
+SET [MX]
+PUSH MX
+SET AX
+PUSH [AX]
+
+JUMP :skip_1
+:func_1
+
+	JUMP :skip_2
+	:func_2
+
+		PUSH EX
+		PUSH 1
+		ADD
+		SET EX
+		PUSH BX
+		PUSH 1
+		ADD
+		SET AX
+		PUSH [AX]
+
+		PUSH BX
+		SET AX
+		PUSH [AX]
+		PUSH 1
+		ADD
+		SET AX
+		PUSH [AX]
+		PUSH BX
+		SET AX
+		PUSH [AX]
+		SET AX
+		PUSH [AX]
+		PUSH 2
+		ADD
+		SET AX
+		PUSH [AX]
+		SUB
+
+		
+		PUSH EX
+		PUSH 1
+		SUB
+		SET EX
+
+		SET RX
+		PUSH 1
+		SET VX
+		RET
+
+	PUSH EX
+	PUSH 1
+	SUB
+	SET EX
+
+	PUSH 0
+	SET VX
+	RET
+	:skip_2
+
+
+	PUSH BX
+	PUSH 1
+	ADD
+	SET AX
+	PUSH [AX]
+	PUSH BX
+	SET AX
+	PUSH [AX]
+	PUSH 1
+	ADD
+	SET AX
+	PUSH [AX]
+	ABO
+
+	PUSH 0
+	JNE :if_1
+	JUMP :end_if_1
+
+	:if_1
+
+		PUSH BX
+		PUSH 1
+		ADD
+		SET AX
+		PUSH [AX]
+		PUSH BX
+		SET [EX]
+
+		PUSH [EX]
+		SET PX
+		PUSH [PX]
+		SET [EX]
+
+		PUSH [EX]
+		PUSH BX
+		SET [EX]
+
+		PUSH [EX]
+		SET [EX+0]
+		PUSH BX
+		PUSH 2
+		ADD
+		SET BX
+
+		PUSH EX
+		PUSH 1
+		ADD
+		SET EX
+
+		CALL :func_2
+		PUSH BX
+		PUSH 2
+		SUB
+		SET BX
+
+		PUSH EX
+		PUSH 1
+		SUB
+		SET EX
+
+		PUSH RX
+
+		SET [EX+1]
+		SET [EX+0]
+		PUSH BX
+		PUSH 2
+		ADD
+		SET BX
+
+		PUSH EX
+		PUSH 2
+		ADD
+		SET EX
+
+		CALL :func_1
+		PUSH BX
+		PUSH 2
+		SUB
+		SET BX
+
+		PUSH EX
+		PUSH 2
+		SUB
+		SET EX
+
+		PUSH RX
+		MUL
+
+		
+		PUSH EX
+		PUSH 0
+		SUB
+		SET EX
+
+		SET RX
+		PUSH 1
+		SET VX
+		RET
+
+	PUSH EX
+	PUSH 0
+	SUB
+	SET EX
+
+	:end_if_1
+
+	PUSH 1.000000
+
+	
+	PUSH EX
+	PUSH 0
+	SUB
+	SET EX
+
+	SET RX
+	PUSH 1
+	SET VX
+	RET
+
+PUSH EX
+PUSH 0
+SUB
+SET EX
+
+PUSH 0
+SET VX
+RET
+:skip_1
+
+JUMP :skip_3
+:func_3
+
+	PUSH BX
+	PUSH 1
+	ADD
+	SET AX
+	PUSH [AX]
+	SET MX
+	PUSH BX
+	SET [EX]
+
+	PUSH [EX]
+	SET PX
+	PUSH [PX]
+	SET [EX]
+
+	PUSH [EX]
+	PUSH BX
+	PUSH 2
+	ADD
+	SET AX
+	PUSH [AX]
+
+	SET [EX+1]
+	SET [EX+0]
+	PUSH BX
+	PUSH 3
+	ADD
+	SET BX
+
+	PUSH EX
+	PUSH 2
+	ADD
+	SET EX
+
+	CALL :func_1
+	PUSH BX
+	PUSH 3
+	SUB
+	SET BX
+
+	PUSH EX
+	PUSH 2
+	SUB
+	SET EX
+
+	PUSH RX
+	SET [MX]
+	PUSH MX
+	SET AX
+	PUSH [AX]
+
+
+PUSH EX
+PUSH 0
+SUB
+SET EX
+
+PUSH 0
+SET VX
+RET
+:skip_3
+
+PUSH EX
+PUSH 1
+ADD
+SET EX
+PUSH BX
+PUSH 3
+ADD
+SET MX
+PUSH 0.000000
+SET [MX]
+PUSH MX
+SET AX
+PUSH [AX]
+
+PUSH BX
+SET [EX]
+
+PUSH [EX]
+PUSH BX
+PUSH 3
+ADD
+
+PUSH 4.000000
+
+SET [EX+2]
+SET [EX+1]
+SET [EX+0]
+PUSH BX
+PUSH 4
+ADD
+SET BX
+
+PUSH EX
+PUSH 3
+ADD
+SET EX
+
+CALL :func_3
+PUSH BX
+PUSH 4
+SUB
+SET BX
+
+PUSH EX
+PUSH 3
+SUB
+SET EX
+
+PUSH RX
+
+PUSH BX
+PUSH 3
+ADD
+SET AX
+PUSH [AX]
+OUT
+PUSH AX
+SET AX
+PUSH [AX]
+
+
+HLT

@@ -25,7 +25,7 @@ Operation_t Operations[] = {
     {IN,   IN_RANK,   L"»"},
     {OUT,  OUT_RANK,  L"«"},
 
-    {CALL, CALL_RANK, L"call", &CallCalcExpr},
+    {CALL, CALL_RANK, L"call"}
 };
 
 #define IF_DESIGNATION    L"|\\/"

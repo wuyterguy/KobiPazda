@@ -13,12 +13,6 @@ PUSH BX
 PUSH 1
 ADD
 SET MX
-PUSH 1.000000
-SET [MX]
-PUSH MX
-SET AX
-PUSH [AX]
-
 PUSH EX
 PUSH 1
 ADD
@@ -32,22 +26,17 @@ SET [MX]
 PUSH MX
 SET AX
 PUSH [AX]
+SET [MX]
+PUSH MX
+SET AX
+PUSH [AX]
+SET DX
 
 JUMP :skip_1
 :func_1
 
 	JUMP :skip_2
 	:func_2
-
-		PUSH EX
-		PUSH 1
-		ADD
-		SET EX
-		PUSH BX
-		PUSH 1
-		ADD
-		SET AX
-		PUSH [AX]
 
 		PUSH BX
 		SET AX
@@ -69,7 +58,7 @@ JUMP :skip_1
 
 		
 		PUSH EX
-		PUSH 1
+		PUSH 0
 		SUB
 		SET EX
 
@@ -79,7 +68,7 @@ JUMP :skip_1
 		RET
 
 	PUSH EX
-	PUSH 1
+	PUSH 0
 	SUB
 	SET EX
 
@@ -87,7 +76,6 @@ JUMP :skip_1
 	SET VX
 	RET
 	:skip_2
-
 
 	PUSH BX
 	PUSH 1
@@ -270,6 +258,7 @@ JUMP :skip_3
 	PUSH MX
 	SET AX
 	PUSH [AX]
+	SET DX
 
 
 PUSH EX
@@ -282,6 +271,10 @@ SET VX
 RET
 :skip_3
 
+PUSH BX
+SET [EX]
+
+PUSH [EX]
 PUSH EX
 PUSH 1
 ADD
@@ -293,16 +286,6 @@ SET MX
 PUSH 0.000000
 SET [MX]
 PUSH MX
-SET AX
-PUSH [AX]
-
-PUSH BX
-SET [EX]
-
-PUSH [EX]
-PUSH BX
-PUSH 3
-ADD
 
 PUSH 4.000000
 
@@ -331,6 +314,7 @@ SUB
 SET EX
 
 PUSH RX
+SET DX
 
 PUSH BX
 PUSH 3
@@ -341,6 +325,7 @@ OUT
 PUSH AX
 SET AX
 PUSH [AX]
+SET DX
 
 
 HLT

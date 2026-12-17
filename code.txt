@@ -1,9 +1,7 @@
-#one ← 1ˇ
-#step← 1ˇ
+#one ← 1 → #step ˇ
 
 #fact⟨a⟩ [
     #ms⟨⟩ [
-        #zˇ
         ㄗㄠㄒ a-step ˇ
     ]
 
@@ -18,6 +16,5 @@
     >ptr← fact⟨n⟩ˇ
 ]
 
-#result ← 0ˇ
-by_ptr⟨<result|4⟩ˇ
+by_ptr⟨<⟨#result ← 0⟩|4⟩ˇ
 «result ˇ

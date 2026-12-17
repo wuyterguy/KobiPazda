@@ -53,6 +53,7 @@ struct Gen_ctx_t {
 
 #undef IS_NUM
 #undef IS_NAME
+#undef IS_ACT
 #undef IS_DEF
 #undef IS_IF
 #undef IS_WHILE
@@ -86,7 +87,9 @@ struct Gen_ctx_t {
 #define IS_ASL(node)   (IS_BIN(node) && (node->value.operation == ASL))
 #define IS_ASR(node)   (IS_BIN(node) && (node->value.operation == ASR))
 
+#define IS_ACT(node)   (IS_OP(node) && (node->value.operation == ACT))
 #define IS_DEF(node)   ((node != NULL) && (node->kind == DEF) && (node->value.define != NULL))
+#define IS_ACT(node)   (IS_OP(node) && (node->value.operation == ACT))
 #define IS_IF(node)    (IS_OP(node) && (node->value.operation == IF) && (node->left_branch != NULL))
 #define IS_WHILE(node) (IS_OP(node) && (node->value.operation == WHILE) && (node->left_branch != NULL))
 #define IS_RET(node)   (IS_OP(node) && (node->value.operation == RET))
@@ -516,6 +519,10 @@ void ExpressionGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n");
     }
 
+    if (IS_ACT(node->parent)) {
+        TAB; fprintf(gen_ctx->asm_file, "SET DX\n");
+    }
+
     fprintf(gen_ctx->asm_file, "\n");
 }
 
@@ -545,7 +552,7 @@ Operand_type_t CalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
 Operand_type_t CalcNumber(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     ASSERT_GEN_CTX; assert(IS_NUM(node));
 
-    TAB; fprintf(gen_ctx->asm_file, "PUSH %d\n", node->value.number);
+    TAB; fprintf(gen_ctx->asm_file, "PUSH %lf\n", node->value.number);
 
     return R_VALUE;
 }

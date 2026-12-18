@@ -1,4 +1,5 @@
 #define MAX_PARAMS_COUNT 20
+#define MAX_FUNC_SIZE 128
 #define DEFAULT_NESTING_DEPTH 10
 #define START_SEGMENT 100
 
@@ -63,6 +64,7 @@ struct Gen_ctx_t {
 #undef IS_POI
 #undef IS_OUT
 #undef IS_DEM
+#undef IS_NO
 #undef IS_ASL
 #undef IS_ASR
 
@@ -80,6 +82,7 @@ struct Gen_ctx_t {
 #define IS_BIN(node)   (IS_OP(node) && (node->left_branch != NULL) && (node->right_branch != NULL))
 
 #define IS_INIT(node)  (IS_OP(node) && (node->value.operation == INIT) && (node->left_branch == NULL) && IS_NAME(node->right_branch))
+#define IS_NO(node)    (IS_UN(node) && (node->value.operation == NO))
 #define IS_IN(node)    (IS_UN(node) && (node->value.operation == IN))
 #define IS_POI(node)   (IS_UN(node) && (node->value.operation == POI))
 #define IS_OUT(node)   (IS_UN(node) && (node->value.operation == OUT))
@@ -97,7 +100,7 @@ struct Gen_ctx_t {
 #define IS_ARG(node)   (IS_OP(node) && (node->value.operation == ARG) && (node->left_branch != NULL))
 #define IS_PAR(node)   (IS_OP(node) && (node->value.operation == PAR) && IS_NAME(node->left_branch))
 
-#define CodeGeneratorError(message, object) fwprintf(stderr, L"cod generator: %hs - %hs/%ls\n", message, object, object);\
+#define CodeGeneratorError(message, object) fwprintf(stderr, L"code generator: %hs - %ls\n", message, object);\
                                             PrintLocation(gen_ctx->code, NODE->in_code_ptr, NODE->line);
 
 struct Operation_calc_t {
@@ -110,6 +113,7 @@ Operand_type_t InCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
 Operand_type_t PoiCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
 Operand_type_t OutCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
 Operand_type_t DemCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
+Operand_type_t NoCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
 Operand_type_t CallCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
 Operand_type_t AslCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
 Operand_type_t AsrCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node);
@@ -146,6 +150,7 @@ Operation_calc_t OperationsCalc[] = {
     {INIT, &InitCalcExpr}, //OK
     {IN,   &InCalcExpr},   //OK
     {OUT,  &OutCalcExpr},  //OK
+    {NO,   &NoCalcExpr}, //OK
     {CALL, &CallCalcExpr}, //OK
 };
 
@@ -444,6 +449,8 @@ void IfGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
 
     int if_number = gen_ctx->next_if_number++;
 
+    int mem_frame_size = CUR_NAME_TAB->frame_size;
+
     TAB; fprintf(gen_ctx->asm_file, "# if condition\n");
     ExpressionGenCode(gen_ctx, node->left_branch);
     TAB; fprintf(gen_ctx->asm_file, "PUSH 0\n");
@@ -451,8 +458,6 @@ void IfGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     TAB; fprintf(gen_ctx->asm_file, "JUMP :end_if_%d\n\n", if_number);
 
     TAB; fprintf(gen_ctx->asm_file, ":if_%d\n\n", if_number);
-
-    int mem_frame_size = CUR_NAME_TAB->frame_size;
 
     PLUS_TAB;
     ActGenCode(gen_ctx, node->right_branch);
@@ -469,6 +474,8 @@ void WhileGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
 
     int while_number = gen_ctx->next_while_number++;
 
+    int mem_frame_size = CUR_NAME_TAB->frame_size;
+
     TAB; fprintf(gen_ctx->asm_file, ":cycle_while_%d\n", while_number);
     TAB; fprintf(gen_ctx->asm_file, "# while condition\n");
     ExpressionGenCode(gen_ctx, node->left_branch);
@@ -477,8 +484,6 @@ void WhileGenCode(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     TAB; fprintf(gen_ctx->asm_file, "JUMP :end_while_%d\n\n", while_number);
 
     TAB; fprintf(gen_ctx->asm_file, ":while_%d\n\n", while_number);
-
-    int mem_frame_size = CUR_NAME_TAB->frame_size;
 
     PLUS_TAB;
     ActGenCode(gen_ctx, node->right_branch);
@@ -542,12 +547,16 @@ Operand_type_t CalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
                 return OperationsCalc[op_index].OpCalcExpr(gen_ctx, node);
         }
 
-        CodeGeneratorError("unknow operation", __func__);
+        wchar_t w_func[MAX_FUNC_SIZE];
+        mbstowcs(w_func, __func__, MAX_FUNC_SIZE);
+        CodeGeneratorError("unknow operation", w_func);
         gen_ctx->error = GEN_UNKNOWN_OP_ERROR;
         return ERROR_VALUE;
     }
     else {
-        CodeGeneratorError("incorrect expression", __func__);
+        wchar_t w_func[MAX_FUNC_SIZE];
+        mbstowcs(w_func, __func__, MAX_FUNC_SIZE);
+        CodeGeneratorError("incorrect expression", w_func);
         gen_ctx->error = GEN_INCORRECT_EXPR_ERROR;
         return ERROR_VALUE;
     }
@@ -621,7 +630,9 @@ Operand_type_t InCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         return L_VALUE;
     }
     else {
-        CodeGeneratorError("in require lvalue as operand", __func__);
+        wchar_t w_func[MAX_FUNC_SIZE];
+        mbstowcs(w_func, __func__, MAX_FUNC_SIZE);
+        CodeGeneratorError("in require lvalue as operand", w_func);
         gen_ctx->error = GEN_LVALUE_ERROR;
         return ERROR_VALUE;
     }
@@ -636,7 +647,9 @@ Operand_type_t PoiCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         return R_VALUE;
     }
     else {
-        CodeGeneratorError("getting aggress operator require lvalue as operand", __func__);
+        wchar_t w_func[MAX_FUNC_SIZE];
+        mbstowcs(w_func, __func__, MAX_FUNC_SIZE);
+        CodeGeneratorError("getting aggress operator require lvalue as operand", w_func);
         gen_ctx->error = GEN_LVALUE_ERROR;
         return ERROR_VALUE;
     }
@@ -683,6 +696,24 @@ Operand_type_t DemCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         return ERROR_VALUE;
 }
 
+Operand_type_t NoCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
+    ASSERT_GEN_CTX; assert(IS_NO(node));
+
+    Operand_type_t operand_type = CalcExpr(gen_ctx, node->right_branch);
+    if (operand_type == L_VALUE) {
+        TAB; fprintf(gen_ctx->asm_file, "SET AX\t# take lvalue value\n");
+        TAB; fprintf(gen_ctx->asm_file, "PUSH [AX]\n\n");
+    }
+    else if (operand_type == R_VALUE)
+        ;
+    else
+        return ERROR_VALUE;
+
+    TAB; fprintf(gen_ctx->asm_file, "NO\n\n");
+
+    return R_VALUE;
+}
+
 Operand_type_t CallCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
     ASSERT_GEN_CTX; assert(IS_CALL(node));
 
@@ -714,7 +745,9 @@ Operand_type_t AslCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         return L_VALUE;
     }
     else {
-        CodeGeneratorError("to left assignment operator require lvalue as left operand", __func__);
+        wchar_t w_func[MAX_FUNC_SIZE];
+        mbstowcs(w_func, __func__, MAX_FUNC_SIZE);
+        CodeGeneratorError("to left assignment operator require lvalue as left operand", w_func);
         gen_ctx->error = GEN_LVALUE_ERROR;
         return ERROR_VALUE;
     }
@@ -742,7 +775,9 @@ Operand_type_t AsrCalcExpr(Gen_ctx_t* gen_ctx, Tree_node_t* node) {
         return L_VALUE;
     }
     else {
-        CodeGeneratorError("to right assignment operator require lvalue as right operand", __func__);
+        wchar_t w_func[MAX_FUNC_SIZE];
+        mbstowcs(w_func, __func__, MAX_FUNC_SIZE);
+        CodeGeneratorError("to right assignment operator require lvalue as right operand", w_func);
         gen_ctx->error = GEN_LVALUE_ERROR;
         return ERROR_VALUE;
     }

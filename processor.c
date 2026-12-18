@@ -91,7 +91,11 @@ Stack_report_t And(Process_t* process);
 
 Stack_report_t Or(Process_t* process);
 
+Stack_report_t No(Process_t* process);
+
 Stack_report_t Sqrt(Process_t* process);
+
+Stack_report_t Power(Process_t* process);
 
 Stack_report_t Push(Process_t* process);
 
@@ -126,6 +130,7 @@ static Command_t Commands[] = {
     {SUB,  "SUB",  &Subtract},
     {MUL,  "MUL",  &Multiply},
     {DIV,  "DIV",  &Divide},
+    {POW,  "POW",  &Power},
     {SQRT, "SQRT", &Sqrt},
 
     {PUSH, "PUSH", &Push},
@@ -153,6 +158,8 @@ static Command_t Commands[] = {
 
     {IN,   "IN",   &Input},
     {OUT,  "OUT",  &Out},
+
+    {NO,   "NO",   &No},
 
     {PNT,  "PNT",  &Paint},
 };
@@ -509,6 +516,27 @@ Stack_report_t Divide(Process_t* process) {
     return SUCCESS;
 }
 
+Stack_report_t Power(Process_t* process) {
+    assert(process != NULL);
+
+    if (process->numbers_stk->size < 2) {
+        printf("%s: there must be at least two number on stack to execute the command\n", __FILE__);
+        return VACUUM;
+    }
+
+    DIGIT_t a = StackPop(process->numbers_stk);
+    CHECK_SUCCESS(process->numbers_stk);
+    DIGIT_t b = StackPop(process->numbers_stk);
+    CHECK_SUCCESS(process->numbers_stk);
+
+    StackPush(process->numbers_stk, pow(((double)b / ACCURACY), ((double)a / ACCURACY)) * ACCURACY);
+    CHECK_SUCCESS(process->numbers_stk);
+
+    process->ip_ptr += sizeof(Comm_byte_code_t);
+
+    return SUCCESS;
+}
+
 Stack_report_t Below(Process_t* process) {
     assert(process != NULL);
 
@@ -649,6 +677,25 @@ Stack_report_t Or(Process_t* process) {
     CHECK_SUCCESS(process->numbers_stk);
 
     StackPush(process->numbers_stk, (b || a) * ACCURACY);
+    CHECK_SUCCESS(process->numbers_stk);
+
+    process->ip_ptr += sizeof(Comm_byte_code_t);
+
+    return SUCCESS;
+}
+
+Stack_report_t No(Process_t* process) {
+    assert(process != NULL);
+
+    if (process->numbers_stk->size < 1) {
+        printf("%s: there must be at least one number on stack to execute the command\n", __FILE__);
+        return VACUUM;
+    }
+
+    DIGIT_t a = StackPop(process->numbers_stk);
+    CHECK_SUCCESS(process->numbers_stk);
+
+    StackPush(process->numbers_stk, (!a) * ACCURACY);
     CHECK_SUCCESS(process->numbers_stk);
 
     process->ip_ptr += sizeof(Comm_byte_code_t);

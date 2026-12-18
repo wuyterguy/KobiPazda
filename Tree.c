@@ -72,6 +72,7 @@ static int Log_counter = 1; // STUB
 
 #undef IN
 #undef OUT
+#undef NO
 
 #define NIL "#" // STUB
 
@@ -85,8 +86,8 @@ typedef enum {NONE = -1, NUM = 0, OP = 1, SYN = 2, NAME = 3, DEF = 4}           
 
 typedef enum {ADD = 1, SUB = 2, MUL = 3, DIV = 4, POW = 5, POI = 6, DEM = 7, ASL = 8, ASR = 9,
               BEL = 10, ABO = 11, EBE = 12, EAB = 13, EQ = 14, AND = 15, OR = 16,
-              IF = 17, WHILE = 18, RET = 19, INIT = 20, IN = 21, OUT = 22, ACT = 23,
-              PAR = 24, CALL = 25, ARG = 26}                                     Operation_number_t;
+              IF = 17, WHILE = 18, RET = 19, INIT = 20, IN = 21, OUT = 22, NO = 23,
+              ACT = 24, PAR = 25, CALL = 26, ARG = 27}                           Operation_number_t;
 typedef enum {TER = 0, LTB = 1, RTB = 2, LQB = 3, RQB = 4, END = 5, COM = 6}     Syn_unit_number_t;
 
 struct Op_designation_t {Operation_number_t operation_number; const char* operation_designation;};
@@ -112,6 +113,7 @@ static Op_designation_t Op_designation[] = { // It is for dump //FIXME zadat ih 
     {INIT, "#"},
     {IN,   "in"},
     {OUT,  "out"},
+    {NO ,  "no"},
 
     {IF,    "if"},
     {WHILE, "while"},

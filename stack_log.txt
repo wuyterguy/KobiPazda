@@ -1,7 +1,7 @@
 >>>>>
 Diagnostic from StackInit(), line 226: No fatal damage
 
-name_tab_stk[0000028140f23370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
+name_tab_stk[000001df9d1b3370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 201:
 
 capacity = 10
 size = 0
@@ -9,7 +9,7 @@ size = 0
 error:
    no error
 
-data = 0000028140f23370:
+data = 000001df9d1b3370:
    0000000000000000 [0] (POISON)
    0000000000000000 [1] (POISON)
    0000000000000000 [2] (POISON)
@@ -25,7 +25,7 @@ data = 0000028140f23370:
 >>>>>
 Diagnostic from StackPush(), line 458: No fatal damage
 
-name_tab_stk[0000028140f23370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
+name_tab_stk[000001df9d1b3370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 201:
 
 capacity = 10
 size = 0
@@ -33,7 +33,7 @@ size = 0
 error:
    no error
 
-data = 0000028140f23370:
+data = 000001df9d1b3370:
    0000000000000000 [0] (POISON)
    0000000000000000 [1] (POISON)
    0000000000000000 [2] (POISON)
@@ -49,7 +49,7 @@ data = 0000028140f23370:
 >>>>>
 Diagnostic from StackPush(), line 472: No fatal damage
 
-name_tab_stk[0000028140f23370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
+name_tab_stk[000001df9d1b3370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 201:
 
 capacity = 10
 size = 1
@@ -57,8 +57,8 @@ size = 1
 error:
    no error
 
-data = 0000028140f23370:
- * 000000da39ffd6f0 [0]
+data = 000001df9d1b3370:
+ * 0000003e12ffd8c0 [0]
    0000000000000000 [1] (POISON)
    0000000000000000 [2] (POISON)
    0000000000000000 [3] (POISON)
@@ -68,385 +68,29 @@ data = 0000028140f23370:
    0000000000000000 [7] (POISON)
    0000000000000000 [8] (POISON)
    0000000000000000 [9] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPush(), line 458: No fatal damage
-
-name_tab_stk[0000028140f23370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 10
-size = 1
-
-error:
-   no error
-
-data = 0000028140f23370:
- * 000000da39ffd6f0 [0]
-   0000000000000000 [1] (POISON)
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-   0000000000000000 [6] (POISON)
-   0000000000000000 [7] (POISON)
-   0000000000000000 [8] (POISON)
-   0000000000000000 [9] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPush(), line 472: No fatal damage
-
-name_tab_stk[0000028140f23370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 10
-size = 2
-
-error:
-   no error
-
-data = 0000028140f23370:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd5b0 [1]
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-   0000000000000000 [6] (POISON)
-   0000000000000000 [7] (POISON)
-   0000000000000000 [8] (POISON)
-   0000000000000000 [9] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPush(), line 458: No fatal damage
-
-name_tab_stk[0000028140f23370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 10
-size = 2
-
-error:
-   no error
-
-data = 0000028140f23370:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd5b0 [1]
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-   0000000000000000 [6] (POISON)
-   0000000000000000 [7] (POISON)
-   0000000000000000 [8] (POISON)
-   0000000000000000 [9] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPush(), line 472: No fatal damage
-
-name_tab_stk[0000028140f23370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 10
-size = 3
-
-error:
-   no error
-
-data = 0000028140f23370:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd5b0 [1]
- * 000000da39ffd4a0 [2]
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-   0000000000000000 [6] (POISON)
-   0000000000000000 [7] (POISON)
-   0000000000000000 [8] (POISON)
-   0000000000000000 [9] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPop(), line 483: No fatal damage
-
-name_tab_stk[0000028140f23370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 10
-size = 3
-
-error:
-   no error
-
-data = 0000028140f23370:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd5b0 [1]
- * 000000da39ffd4a0 [2]
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-   0000000000000000 [6] (POISON)
-   0000000000000000 [7] (POISON)
-   0000000000000000 [8] (POISON)
-   0000000000000000 [9] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackReduceCapacity(), line 560: No fatal damage
-
-name_tab_stk[0000028140f23370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 10
-size = 2
-
-error:
-   no error
-
-data = 0000028140f23370:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd5b0 [1]
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-   0000000000000000 [6] (POISON)
-   0000000000000000 [7] (POISON)
-   0000000000000000 [8] (POISON)
-   0000000000000000 [9] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackReduceCapacity(), line 575: No fatal damage
-
-name_tab_stk[0000028140f18510] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 6
-size = 2
-
-error:
-   no error
-
-data = 0000028140f18510:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd5b0 [1]
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPop(), line 513: No fatal damage
-
-name_tab_stk[0000028140f18510] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 6
-size = 2
-
-error:
-   no error
-
-data = 0000028140f18510:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd5b0 [1]
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPop(), line 483: No fatal damage
-
-name_tab_stk[0000028140f18510] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 6
-size = 2
-
-error:
-   no error
-
-data = 0000028140f18510:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd5b0 [1]
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackReduceCapacity(), line 560: No fatal damage
-
-name_tab_stk[0000028140f18510] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 6
-size = 1
-
-error:
-   no error
-
-data = 0000028140f18510:
- * 000000da39ffd6f0 [0]
-   0000000000000000 [1] (POISON)
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-   0000000000000000 [4] (POISON)
-   0000000000000000 [5] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackReduceCapacity(), line 575: No fatal damage
-
-name_tab_stk[0000028140f1fbc0] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 4
-size = 1
-
-error:
-   no error
-
-data = 0000028140f1fbc0:
- * 000000da39ffd6f0 [0]
-   0000000000000000 [1] (POISON)
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPop(), line 513: No fatal damage
-
-name_tab_stk[0000028140f1fbc0] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 4
-size = 1
-
-error:
-   no error
-
-data = 0000028140f1fbc0:
- * 000000da39ffd6f0 [0]
-   0000000000000000 [1] (POISON)
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPush(), line 458: No fatal damage
-
-name_tab_stk[0000028140f1fbc0] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 4
-size = 1
-
-error:
-   no error
-
-data = 0000028140f1fbc0:
- * 000000da39ffd6f0 [0]
-   0000000000000000 [1] (POISON)
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPush(), line 472: No fatal damage
-
-name_tab_stk[0000028140f1fbc0] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 4
-size = 2
-
-error:
-   no error
-
-data = 0000028140f1fbc0:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd570 [1]
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPop(), line 483: No fatal damage
-
-name_tab_stk[0000028140f1fbc0] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 4
-size = 2
-
-error:
-   no error
-
-data = 0000028140f1fbc0:
- * 000000da39ffd6f0 [0]
- * 000000da39ffd570 [1]
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackReduceCapacity(), line 560: No fatal damage
-
-name_tab_stk[0000028140f1fbc0] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 4
-size = 1
-
-error:
-   no error
-
-data = 0000028140f1fbc0:
- * 000000da39ffd6f0 [0]
-   0000000000000000 [1] (POISON)
-   0000000000000000 [2] (POISON)
-   0000000000000000 [3] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackReduceCapacity(), line 575: No fatal damage
-
-name_tab_stk[0000028140f1f290] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 2
-size = 1
-
-error:
-   no error
-
-data = 0000028140f1f290:
- * 000000da39ffd6f0 [0]
-   0000000000000000 [1] (POISON)
-<<<<<
-
->>>>>
-Diagnostic from StackPop(), line 513: No fatal damage
-
-name_tab_stk[0000028140f1f290] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
-
-capacity = 2
-size = 1
-
-error:
-   no error
-
-data = 0000028140f1f290:
- * 000000da39ffd6f0 [0]
-   0000000000000000 [1] (POISON)
 <<<<<
 
 >>>>>
 Diagnostic from StackDestroy(), line 236: No fatal damage
 
-name_tab_stk[0000028140f1f290] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 196:
+name_tab_stk[000001df9d1b3370] with type Name_tab_t* from file codeGenerator.c, func GenerateCode(), line 201:
 
-capacity = 2
+capacity = 10
 size = 1
 
 error:
    no error
 
-data = 0000028140f1f290:
- * 000000da39ffd6f0 [0]
+data = 000001df9d1b3370:
+ * 0000003e12ffd8c0 [0]
    0000000000000000 [1] (POISON)
+   0000000000000000 [2] (POISON)
+   0000000000000000 [3] (POISON)
+   0000000000000000 [4] (POISON)
+   0000000000000000 [5] (POISON)
+   0000000000000000 [6] (POISON)
+   0000000000000000 [7] (POISON)
+   0000000000000000 [8] (POISON)
+   0000000000000000 [9] (POISON)
 <<<<<
 

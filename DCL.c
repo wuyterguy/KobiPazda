@@ -1,9 +1,9 @@
-enum {AND_RANK = 11, OR_RANK = 11,
-      EBE_RANK = 10, EAB_RANK = 10, EQ_RANK = 10,
-      BEL_RANK = 9, ABO_RANK = 9, ASL_RANK = 8, ASR_RANK = 8,
-      ADD_RANK = 7, SUB_RANK = 7, MUL_RANK = 6, DIV_RANK = 6,
-      POW_RANK = 5, DEM_RANK = 4, OUT_RANK = 4, POI_RANK = 3, IN_RANK = 2, INIT_RANK = 1,
-      CALL_RANK = 0};
+enum {AND_RANK = 9, OR_RANK = 9,
+      EBE_RANK = 8, EAB_RANK = 8, EQ_RANK = 8,
+      BEL_RANK = 7, ABO_RANK = 7, ASL_RANK = 6, ASR_RANK = 6,
+      ADD_RANK = 5, SUB_RANK = 5, MUL_RANK = 4, DIV_RANK = 4,
+      POW_RANK = 3, DEM_RANK = 2, OUT_RANK = 2, POI_RANK = 2, IN_RANK = 2, NO_RANK = 2,
+      INIT_RANK = 1, CALL_RANK = 0};
 #define SERVICE_RANK -1
 #define INCORRECT_RANK -2
 /*<x >x #x
@@ -22,8 +22,8 @@ enum {AND_RANK = 11, OR_RANK = 11,
 
 #define _NUM(value)\
     TreeAllocNode(DCL_TREE, {NUM, {.number = value}, 0, IN_CODE_PTR, LINE, NULL, NULL, NULL})
-#define _NAME(value)\
-    TreeAllocNode(DCL_TREE, {NAME, {.name = value}, 0, IN_CODE_PTR, LINE, NULL, NULL, NULL})
+#define _NAME(value, in_code_prt, line)\
+    TreeAllocNode(DCL_TREE, {NAME, {.name = value}, 0, in_code_prt, line, NULL, NULL, NULL})
 #define _SYN(value)\
     TreeAllocNode(DCL_TREE, {SYN, {.syn_unit = value}, -1, IN_CODE_PTR, LINE, NULL, NULL, NULL})
 #define _OP(value)\

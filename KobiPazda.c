@@ -6,8 +6,8 @@
 #include "Tree.c"
 
 enum {MAIN_NORMAL = 0, MAIN_CLA_ERROR = 1, MAIN_READ_ERROR = 2, MAIN_MEMORY_ERROR = 3,
-      MAIN_OPEN_ERROR = 4, MAIN_LEXICAL_ERROR = 5, MAIN_SYNTACTIC_ERROR = 6,
-      MAIN_GENERATE_ERROR = 7};
+      MAIN_OPEN_ERROR = 4, MAIN_PREPROCESSOR_ERROR = 5, MAIN_LEXICAL_ERROR = 6,
+      MAIN_SYNTACTIC_ERROR = 7, MAIN_GENERATE_ERROR = 8};
 
 #define ASM_FILE_NAME "assembler_code.txt"
 #define DEFAULT_EXECUTABLE_FILE_NAME "KP.bin"
@@ -24,6 +24,7 @@ int GetRank(Operation_number_t operation_number);
 #include "DCL.c"
 #include "operations.c"
 
+#include "preprocessor.c"
 #include "lexicalAnalyzer.c"
 #include "syntacticAnalyzer.c"
 #include "codeGenerator.c"
@@ -47,6 +48,12 @@ int main(int argc, char* argv[]) {
     if (code == NULL)
         return MAIN_READ_ERROR;
 
+    Ppc_err_t ppc_res = Preprocessor(code);
+    if (ppc_res != PPC_NORMAL) {
+        free(code);
+        return MAIN_PREPROCESSOR_ERROR;
+    }
+
     Tree_t* parse_tree = TreeInit();
     if (parse_tree == NULL)
         return MAIN_MEMORY_ERROR;
@@ -61,7 +68,7 @@ int main(int argc, char* argv[]) {
 
     Lex_err_t lex_res = LexicalAnalyzer(code, parse_tree, token_array);
     if (lex_res != LEX_NORMAL) {
-        FreeTokens(token_array); free(code); fclose(Stack_log_file); fclose(asm_file);
+        FreeTokens(token_array); free(code); fclose(Stack_log_file); fclose(asm_file); // FIXME tut namdo osvobojdat token_array celikom
         return MAIN_LEXICAL_ERROR;
     }
 
@@ -140,10 +147,10 @@ void PrintLocation(wchar_t* code, wchar_t* in_code_ptr, int line) {
 
     wchar_t* enter_finder = in_code_ptr;
     for (; (*enter_finder != L'\n') && (enter_finder > code); enter_finder--);
+    enter_finder++; // set to start of line
 
     size_t offset = in_code_ptr - enter_finder;
 
-    enter_finder++;
     for (; (*enter_finder != L'\n') && (*enter_finder != L'\0'); enter_finder++)
         fwprintf(stderr, L"%lc", *enter_finder);
     fwprintf(stderr, L"\n");

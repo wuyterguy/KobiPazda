@@ -24,6 +24,7 @@ Operation_t Operations[] = {
     {INIT, INIT_RANK, L"#"},
     {IN,   IN_RANK,   L"»"},
     {OUT,  OUT_RANK,  L"«"},
+    {NO ,  NO_RANK,   L"¬"},
 
     {CALL, CALL_RANK, L"call"}
 };

@@ -22,7 +22,8 @@ Operation_t Operations[] = {
     {SUB  /*2*/, "SUB",  0},
     {MUL  /*3*/, "MUL",  0},
     {DIV  /*4*/, "DIV",  0},
-    {SQRT /*5*/, "SQRT", 0},
+    {POW  /*5*/, "POW",  0},
+    {SQRT /*6*/, "SQRT", 0},
 
     {PUSH /*10*/, "PUSH", 1},
 
@@ -49,6 +50,7 @@ Operation_t Operations[] = {
 
     {IN   /*50*/, "IN",   0},
     {OUT  /*51*/, "OUT",  0},
+    {NO   /*52*/, "NO",  0},
 
     {PNT  /*60*/, "PNT",  1}
 };

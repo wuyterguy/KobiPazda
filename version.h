@@ -17,7 +17,8 @@ typedef enum {
     SUB  = 2,
     MUL  = 3,
     DIV  = 4,
-    SQRT = 5,
+    POW = 5,
+    SQRT = 6,
 
     PUSH = 10,
 
@@ -44,6 +45,8 @@ typedef enum {
 
     IN   = 50,
     OUT  = 51,
+
+    NO   = 52,
 
     PNT  = 60
 } Comm_num_t;

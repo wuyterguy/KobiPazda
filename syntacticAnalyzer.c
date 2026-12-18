@@ -19,7 +19,7 @@ asg:: =   add [("->" | "<-") asg]                    // right associative   [] m
 add:: =   mul {('+' | '-') mul}*
 mul:: =   pow {('×' | '/') pow}*
 pow:: =   pref {'^' pref}*
-pref:: =  ('<', '>' | '»' | '«')* br
+pref:: =  ('<', '>' | '»' | '«' | '¬')* br
 br:: =    ('('expr')') | val
 val:: =   func | var | num
 func:: =  name '⟨' (expr {'|' expr}*) '⟩'
@@ -49,6 +49,7 @@ struct Syn_ctx_t {
 #undef IS_WHILE
 #undef IS_RET
 #undef IS_INIT
+#undef IS_NO
 #undef IS_IN
 #undef IS_POI
 #undef IS_OUT
@@ -56,7 +57,7 @@ struct Syn_ctx_t {
 #undef IS_ASL
 #undef IS_ASR
 
-#define SYN_CTX_ASSERT assert(syn_ctx != NULL); assert(syn_ctx->code != NULL); assert(syn_ctx->token_array != NULL); assert(syn_ctx->parse_tree != NULL);
+#define ASSERT_SYN_CTX assert(syn_ctx != NULL); assert(syn_ctx->code != NULL); assert(syn_ctx->token_array != NULL); assert(syn_ctx->parse_tree != NULL);
 #define CUR_TOKEN  syn_ctx->token_array[syn_ctx->token_index]
 #define NEXT_TOKEN syn_ctx->token_array[syn_ctx->token_index + 1]
 #define SUBS_TOKEN syn_ctx->token_array[syn_ctx->token_index + 2]
@@ -88,7 +89,8 @@ struct Syn_ctx_t {
 #define IS_POI   ((CUR_TOKEN->kind == OP) && (CUR_TOKEN->value.operation == POI))
 #define IS_INIT  ((CUR_TOKEN->kind == OP) && (CUR_TOKEN->value.operation == INIT))
 #define IS_IN    ((CUR_TOKEN->kind == OP) && (CUR_TOKEN->value.operation == IN))
-#define IS_OUT    ((CUR_TOKEN->kind == OP) && (CUR_TOKEN->value.operation == OUT))
+#define IS_OUT   ((CUR_TOKEN->kind == OP) && (CUR_TOKEN->value.operation == OUT))
+#define IS_NO    ((CUR_TOKEN->kind == OP) && (CUR_TOKEN->value.operation == NO))
 
 #define IS_IF    ((CUR_TOKEN->kind == OP) && (CUR_TOKEN->value.operation == IF))
 #define IS_WHILE ((CUR_TOKEN->kind == OP) && (CUR_TOKEN->value.operation == WHILE))
@@ -159,7 +161,7 @@ Syn_err_t SyntacticAnalyzer(wchar_t* code, Tree_t* parse_tree, Tree_node_t* toke
 #define LINE        CUR_TOKEN->line
 
 static Tree_node_t* GetGen(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* root = GetBlock(syn_ctx);
 
@@ -172,7 +174,7 @@ static Tree_node_t* GetGen(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetBlock(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     if (!(IS_RQB || IS_TER)) {
         Tree_node_t* action_node = NULL;
@@ -191,7 +193,7 @@ static Tree_node_t* GetBlock(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetDef(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     CHECK(IS_INIT);
     INC_TOKEN;
@@ -206,7 +208,7 @@ static Tree_node_t* GetDef(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetDefHead(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     CHECK(IS_LTB);
     INC_TOKEN;
@@ -223,7 +225,7 @@ static Tree_node_t* GetDefHead(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetPar(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     CHECK(IS_NAME);
     Tree_node_t* param_node = INC_TOKEN;
@@ -237,7 +239,7 @@ static Tree_node_t* GetPar(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetCtrl(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     CHECK(IS_IF || IS_WHILE);
     Tree_node_t* control_node = INC_TOKEN;
@@ -248,7 +250,7 @@ static Tree_node_t* GetCtrl(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetCtrlHead(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     CHECK(IS_LTB);
     INC_TOKEN;
@@ -262,7 +264,7 @@ static Tree_node_t* GetCtrlHead(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetBody(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     CHECK(IS_LQB);
     INC_TOKEN;
@@ -276,7 +278,7 @@ static Tree_node_t* GetBody(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetInst(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* inst_node = NULL;
 
@@ -301,7 +303,7 @@ static Tree_node_t* GetInst(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetExpr(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* node = GetAnd(syn_ctx);
 
@@ -315,7 +317,7 @@ static Tree_node_t* GetExpr(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetAnd(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* node = GetCmp(syn_ctx);
 
@@ -329,7 +331,7 @@ static Tree_node_t* GetAnd(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetCmp(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* node = GetAsg(syn_ctx);
 
@@ -343,7 +345,7 @@ static Tree_node_t* GetCmp(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetAsg(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* node = GetAdd(syn_ctx);
 
@@ -357,7 +359,7 @@ static Tree_node_t* GetAsg(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetAdd(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* node = GetMul(syn_ctx);
 
@@ -371,7 +373,7 @@ static Tree_node_t* GetAdd(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetMul(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* node = GetPow(syn_ctx);
 
@@ -385,7 +387,7 @@ static Tree_node_t* GetMul(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetPow(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* node = GetPref(syn_ctx);
 
@@ -399,9 +401,9 @@ static Tree_node_t* GetPow(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetPref(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
-    if (IS_POI || IS_DEM || IS_IN || IS_OUT) {
+    if (IS_POI || IS_DEM || IS_IN || IS_OUT || IS_NO) {
         Tree_node_t* pref_node = INC_TOKEN;
 
         return Tie(pref_node, NULL, GetPref(syn_ctx));
@@ -411,7 +413,7 @@ static Tree_node_t* GetPref(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetBr(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     if (IS_LTB) {
         INC_TOKEN;
@@ -428,7 +430,7 @@ static Tree_node_t* GetBr(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetVal(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     if (IS_FUNC)
         return GetFunc(syn_ctx);
@@ -439,7 +441,7 @@ static Tree_node_t* GetVal(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetFunc(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     CHECK(IS_NAME);
     Tree_node_t* function_node = INC_TOKEN;
@@ -448,7 +450,7 @@ static Tree_node_t* GetFunc(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetCallHead(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     CHECK(IS_LTB);
     INC_TOKEN;
@@ -465,7 +467,7 @@ static Tree_node_t* GetCallHead(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetArg(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     Tree_node_t* arg_node = GetExpr(syn_ctx);
 
@@ -478,7 +480,7 @@ static Tree_node_t* GetArg(Syn_ctx_t* syn_ctx) {
 }
 
 static Tree_node_t* GetVar(Syn_ctx_t* syn_ctx) {
-    SYN_CTX_ASSERT;
+    ASSERT_SYN_CTX;
 
     if (IS_INIT) {
         Tree_node_t* init_node = INC_TOKEN;
